@@ -158,6 +158,15 @@ def main():
 
         indicator = IndicatorClassifier(model_name_or_path=pretrained_dir) if two_stage else None
         if indicator is not None:
+            # Compatibility fix for paddlenlp>=2.6 where cls.predictions.decoder_weight was renamed
+            # to cls.predictions.decoder.weight, leaving the MLM decoder randomly initialized unless tied.
+            pre_sd = paddle.load(os.path.join(pretrained_dir, "model_state.pdparams"))
+            if "cls.predictions.decoder_weight" in pre_sd and hasattr(indicator.ernie.cls.predictions, "decoder"):
+                indicator.ernie.cls.predictions.decoder.weight.set_value(pre_sd["cls.predictions.decoder_weight"])
+            elif hasattr(indicator.ernie.cls.predictions, "decoder"):
+                indicator.ernie.cls.predictions.decoder.weight.set_value(
+                    indicator.ernie.ernie.embeddings.word_embeddings.weight
+                )
             indicator.eval()
         ensemble = MajorityVoter() if two_stage else None
 

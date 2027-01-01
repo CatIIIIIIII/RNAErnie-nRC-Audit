@@ -46,20 +46,36 @@ The 347 overlapping records (13.35% of the test set; 347/347 identical ID, seque
 
 *Note: `RNAErnie` and `RNAErnie+` were evaluated directly from the unmodified July 2023 checkpoints (reproducing published Table 1 to four decimal places). Because `CatIIIIIIII/RNAErnie_baselines` archived training code and pretrained weights rather than 2023 fine-tuned classifiers, `RNA-FM`, `RNA-MSM`, and `RNABERT` were re-trained using the original repository pipeline (`RNA-FM` 0.9673 vs Table 1 0.9656; `RNA-MSM` 0.9069 vs 0.9027; `RNABERT` 0.7246 vs 0.7142). Across all five models, both the exact published Table 1 rank order (`RNAErnie+ > RNA-FM > RNAErnie > RNA-MSM > RNABERT`) and the Full-vs-Dedup rank order are 100% invariant (Kendall's τ = 1.0).*
 
-### 3. Protocol Fairness & Inverse Inflation
+### 3. Protocol Fairness & Smaller Inflation for Stronger Models
 All methods in Table 1 used the identical upstream `6,320 / 2,600` split, so no method received an unfair protocol advantage. Furthermore, for overlap fraction $\alpha = 347 / 2600 \approx 0.1335$, memorization-induced accuracy inflation is bounded by $\Delta \le \alpha (1 - p_{\text{unseen}})$: higher-performing models suffer *smaller* absolute inflation than weaker models.
+
+---
+
+## Quick Verification (Zero GPU, Zero Dependencies)
+
+Recompute every reported metric and per-class breakdown directly from the 2,600 sample-level predictions in under 1 second using only the Python 3 standard library:
+
+```bash
+git clone https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit.git
+cd RNAErnie-nRC-Audit
+python scripts/verify_from_predictions.py
+```
 
 ---
 
 ## Repository Contents
 
-- `index.html` & `assets/style.css` — Static GitHub Pages clarification report (deploy directly from branch `main` root `/`).
+- `index.html` & `assets/style.css` — Static GitHub Pages clarification report (`https://catiiiiiiii.github.io/RNAErnie-nRC-Audit/`).
+- `run_verify.sh` & `requirements.txt` — One-command verification entry point and dependency specifications.
+- `scripts/verify_from_predictions.py` — Zero-dependency script verifying all metrics and 13-class breakdowns directly from `data/predictions_rnaernie_2600.tsv`.
 - `scripts/audit_nrc_overlap.py` — Zero-dependency script verifying SHA-256 provenance, exact overlap counts, and generating the clean test split.
-- `scripts/eval_rnaernie_dedup.py` — Evaluates the released 2023 `RNAErnie` and `RNAErnie+` checkpoints on both Full (2,600) and Deduplicated (2,253) test sets.
+- `scripts/eval_rnaernie_dedup.py` — Evaluates the released 2023 `RNAErnie` and `RNAErnie+` checkpoints on both Full (2,600) and Deduplicated (2,253) test sets (includes PaddleNLP ≥ 2.6 decoder weight tie compatibility).
 - `scripts/eval_baselines_dedup.py` — Fine-tunes and evaluates `RNABERT`, `RNA-MSM`, and `RNA-FM` from `CatIIIIIIII/RNAErnie_baselines`.
+- `data/predictions_rnaernie_2600.tsv` — Sample-level predictions for all 2,600 nRC test records (`RNAErnie` and `RNAErnie+`, with overlap flags).
+- `data/baselines_eval_results.json` — Full 50-epoch evaluation histories and per-class metrics for `RNA-FM`, `RNA-MSM`, and `RNABERT`.
 - `data/nRC_test_dedup_2253.fa` — Clean non-overlapping nRC test set (2,253 records) for community reuse.
 - `data/overlap_347_ids.txt` — Exact TSV manifest of all 347 overlapping sequence IDs and classes.
-- `data/overlap_audit.json` — Machine-readable provenance and overlap statistics.
+- `data/overlap_audit.json` & `data/results_summary.json` — Machine-readable provenance, overlap, and evaluation summaries.
 
 ## Deploying to GitHub Pages
 

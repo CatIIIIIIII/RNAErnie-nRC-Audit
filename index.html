@@ -39,9 +39,10 @@
       </div>
       <div class="action-row">
         <a class="btn btn-primary" href="#results">View Deduplicated Results</a>
-        <a class="btn" href="data/nRC_test_dedup_2253.fa" download>Download Clean Test Split (2,253)</a>
-        <a class="btn" href="data/overlap_347_ids.txt" download>Download 347 Overlap Manifest</a>
-        <a class="btn" href="scripts/audit_nrc_overlap.py">Audit Script</a>
+        <a class="btn" href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">Reproducibility Repo</a>
+        <a class="btn" href="data/predictions_rnaernie_2600.tsv" download>Per-Sample Predictions (2,600)</a>
+        <a class="btn" href="data/nRC_test_dedup_2253.fa" download>Clean Test Split (2,253)</a>
+        <a class="btn" href="data/overlap_347_ids.txt" download>347 Overlap Manifest</a>
       </div>
     </section>
 
@@ -296,7 +297,7 @@
           <strong>Identical Upstream Split for Every Method:</strong> All compared methods—both literature baselines (nRC, ncRFP, RNAGCN, ncRDeep, ncRDense) and pretrained language models (RNABERT, RNA-MSM, RNA-FM, Ernie-base, RNAErnie variants)—were trained on the exact same 6,320 training sequences and evaluated on the exact same 2,600 test sequences from the upstream nRC release. No method had privileged access to test data.
         </li>
         <li>
-          <strong>Inverse Inflation Law:</strong> Let <code>&alpha; = 347 / 2,600 &approx; 0.1335</code> denote the overlap fraction, <code>p<sub>unseen</sub></code> a model's true accuracy on the 2,253 unseen sequences, and <code>p<sub>ov</sub> &le; 1</code> its accuracy on the 347 overlapping sequences. By exact algebraic decomposition:
+          <strong>Smaller Inflation for Stronger Models:</strong> Let <code>&alpha; = 347 / 2,600 &approx; 0.1335</code> denote the overlap fraction, <code>p<sub>unseen</sub></code> a model's true accuracy on the 2,253 unseen sequences, and <code>p<sub>ov</sub> &le; 1</code> its accuracy on the 347 overlapping sequences. By exact algebraic decomposition:
         </li>
       </ol>
 
@@ -364,10 +365,22 @@
 
     <!-- Section 5: Reproducibility -->
     <section id="reproduce">
-      <h2>5. Reproducibility &amp; Clean Benchmark Artifacts</h2>
+      <h2>5. Reproducibility Package &amp; Clean Benchmark Artifacts</h2>
       <p>
-        Every number on this page can be independently reproduced from the scripts and artifacts in this repository. We also release the clean deduplicated test set (<code>data/nRC_test_dedup_2253.fa</code>) and overlap manifest (<code>data/overlap_347_ids.txt</code>) so future RNA classification benchmarks can avoid repeating the upstream 2017 nRC overlap.
+        All scripts, per-sample predictions, dependency specifications, and clean benchmark files are packaged in <a href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie-nRC-Audit</a>. Reviewers and editors can independently verify every metric in under one second with zero GPU or third-party dependencies, or re-run full model inference from scratch:
       </p>
+      <div class="action-row" style="margin-bottom: 1.25rem;">
+        <a class="btn" href="data/predictions_rnaernie_2600.tsv" download>predictions_rnaernie_2600.tsv</a>
+        <a class="btn" href="data/baselines_eval_results.json" download>baselines_eval_results.json</a>
+        <a class="btn" href="data/results_summary.json" download>results_summary.json</a>
+        <a class="btn" href="scripts/verify_from_predictions.py">verify_from_predictions.py</a>
+        <a class="btn" href="requirements.txt">requirements.txt</a>
+      </div>
+
+      <h3>Step 0 — Instant Zero-GPU Verification (&lt; 1 second, Python 3 stdlib only)</h3>
+      <pre><code>git clone https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit.git
+cd RNAErnie-nRC-Audit
+python scripts/verify_from_predictions.py   # or: bash run_verify.sh</code></pre>
 
       <h3>Step 1 — Verify SHA-256 Provenance &amp; Build Deduplicated Split</h3>
       <pre><code>python scripts/audit_nrc_overlap.py \

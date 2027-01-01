@@ -1,0 +1,15 @@
+# Zero-GPU verification (scripts/audit_nrc_overlap.py & scripts/verify_from_predictions.py):
+#   Python >= 3.8 standard library only (no third-party packages required).
+
+# Full checkpoint inference & baseline fine-tuning (optional, GPU recommended):
+numpy>=1.24,<2.0
+scikit-learn>=1.3
+biopython>=1.81
+
+# For scripts/eval_rnaernie_dedup.py (released 2023 PaddlePaddle checkpoints):
+#   paddlepaddle-gpu==2.6.2 (or paddlepaddle==2.6.2 for CPU)
+#   paddlenlp==2.6.1
+
+# For scripts/eval_baselines_dedup.py (CatIIIIIIII/RNAErnie_baselines):
+#   torch>=2.0
+#   transformers==4.41.0
