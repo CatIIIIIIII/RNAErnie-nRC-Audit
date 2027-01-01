@@ -161,54 +161,92 @@
         <div id="overlap-chart"></div>
       </div>
 
-      <h3>A Shared Community Benchmark Issue (2017–2024)</h3>
+      <h3>A Shared Community Benchmark Issue (2017–2026)</h3>
       <p>
-        Because nRC became the de facto standard benchmark for 13-class ncRNA family classification, the exact <code>6,320 / 2,600</code> split has been adopted verbatim across numerous peer-reviewed models and unified RNA evaluation suites—meaning this upstream leakage affects the broader literature rather than RNAErnie alone:
+        Because nRC became the de facto standard benchmark for 13-class ncRNA classification (Fiannaca et al. 2017 has accumulated 117+ citations across every year from 2018 through 2026), the exact <code>6,320 / 2,600</code> split has been adopted verbatim across nearly a decade of peer-reviewed classifiers, RNA language models, and unified benchmarks. Notably, an independent 2024 benchmark study in <em>PLOS Computational Biology</em> (Creux et al., 2024) documented the exact same 347-sequence upstream overlap and wrote: <em>&ldquo;Since its proposal, this dataset has been used by all state-of-the-art methods.&rdquo;</em>
       </p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Year</th>
               <th>Work / Benchmark</th>
-              <th>Venue &amp; Year</th>
-              <th>Role of nRC (6,320 / 2,600)</th>
+              <th>Venue</th>
+              <th>Role of nRC (13-Class Benchmark)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
+              <td><strong>2017</strong></td>
               <td><strong>nRC</strong> (Fiannaca et al.)</td>
-              <td><em>BioData Mining</em>, 2017</td>
-              <td>Original dataset creator &amp; upstream release containing the 347 shared records</td>
+              <td><em>BioData Mining</em></td>
+              <td>Original dataset creator &amp; upstream <code>6,320 / 2,600</code> release containing the 347 shared records</td>
             </tr>
             <tr>
-              <td><strong>ncRFP</strong> (Wang et al.)</td>
-              <td><em>IEEE/ACM TCBB</em>, 2020</td>
-              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+              <td><strong>2018–2019</strong></td>
+              <td><strong>RNAGCN</strong> (Rossi et al., 2019) &amp; <strong>Amin et al.</strong> (2019)</td>
+              <td><em>DLG@KDD Workshop</em> · <em>Nature Machine Intelligence</em></td>
+              <td>Following initial 2018 citations of Fiannaca et al., <code>RNAGCN</code> benchmarked GNNs directly on the nRC 13-class split and Amin et al. evaluated deep-learning ncRNA classifiers including nRC</td>
             </tr>
             <tr>
-              <td><strong>ncRDeep</strong> (Chantsalnyam et al.)</td>
-              <td><em>Comput. Biol. Chem.</em>, 2020</td>
-              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+              <td><strong>2020</strong></td>
+              <td><strong>ncRFP</strong> (Wang et al.) &amp; <strong>ncRDeep</strong> (Chantsalnyam et al.)</td>
+              <td><em>IEEE/ACM TCBB</em> · <em>Comput. Biol. Chem.</em></td>
+              <td>Adopted standard nRC <code>6,320 / 2,600</code> split (both reported in RNAErnie Table 1)</td>
             </tr>
             <tr>
-              <td><strong>RNAGCN</strong> (Rossi et al. / Deng et al.)</td>
-              <td>2020–2022</td>
-              <td>Adopted standard nRC 6,320 / 2,600 benchmark (reported in RNAErnie Table 1)</td>
+              <td><strong>2020</strong></td>
+              <td><strong>ncrna-deep</strong> (Noviello et al.) &amp; <strong>RPC-snRC</strong> (Asim et al.)</td>
+              <td><em>PLOS Comput. Biol.</em> · <em>IEEE Access</em></td>
+              <td>Deep CNN &amp; DenseNet ncRNA classifiers evaluated on the nRC 13-class split</td>
             </tr>
             <tr>
-              <td><strong>ncRDense</strong> (Chantsalnyam et al.)</td>
-              <td><em>Genomics</em>, 2021</td>
-              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+              <td><strong>2021</strong></td>
+              <td><strong>ncRDense</strong> (Chantsalnyam et al.), <strong>ncDLRES</strong> (Wang et al.) &amp; <strong>NCYPred</strong> (Lima et al.)</td>
+              <td><em>Genomics</em> · <em>BMC Bioinform.</em> · <em>IEEE/ACM TCBB</em></td>
+              <td>DenseNet, dynamic LSTM–ResNet, and attention Bi-LSTM models evaluated on standard nRC (<code>ncRDense</code> reported in RNAErnie Table 1)</td>
             </tr>
             <tr>
+              <td><strong>2022</strong></td>
+              <td><strong>Jha et al.</strong> &amp; <strong>Buet-Golfouse et al.</strong></td>
+              <td><em>Int. J. Inf. Technol.</em> · <em>IEEE ICASSP</em></td>
+              <td>Sequence-alignment/k-mer and collaborative sequence-modeling ncRNA classifiers building on the nRC benchmark family</td>
+            </tr>
+            <tr>
+              <td><strong>2023</strong></td>
+              <td><strong>ncDENSE</strong> (Chen et al.), <strong>MFPred</strong> (Chen et al.), <strong>MncR</strong> (Dunkel et al.) &amp; <strong>Orro &amp; Trombetti</strong></td>
+              <td><em>BMC Bioinform.</em> · <em>Brief. Bioinform.</em> · <em>IJMS</em> · <em>Biomedicines</em></td>
+              <td>Multi-feature fusion, Bi-GRU/DenseNet, and late-integration classifiers explicitly evaluated on the <code>6,320 / 2,600</code> nRC split</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>2024</strong></td>
               <td><strong>RNAErnie</strong> (Wang et al., our study)</td>
-              <td><em>Nature Machine Intelligence</em>, 2024</td>
+              <td><em>Nature Machine Intelligence</em></td>
               <td>Evaluated RNAErnie, RNAErnie+, RNABERT, RNA-MSM, and RNA-FM on standard nRC (Table 1)</td>
             </tr>
             <tr>
+              <td><strong>2024</strong></td>
               <td><strong>BEACON</strong> (Ren et al.)</td>
-              <td><em>NeurIPS</em>, 2024</td>
-              <td>Included nRC (6,320 / 2,600) as the ncRNA function classification task in its multi-task RNA LM benchmark</td>
+              <td><em>NeurIPS</em></td>
+              <td>Included nRC (<code>6,320 / 2,600</code>) as the ncRNA classification task in its 13-task RNA LM benchmark</td>
+            </tr>
+            <tr>
+              <td><strong>2024</strong></td>
+              <td><strong>Creux et al.</strong></td>
+              <td><em>PLOS Computational Biology</em></td>
+              <td>Independent ncRNA benchmark that explicitly identified the exact same 347-record upstream leakage (<code>6,320 / 2,253</code> deduplicated)</td>
+            </tr>
+            <tr>
+              <td><strong>2025</strong></td>
+              <td><strong>You et al.</strong>, <strong>Xu et al.</strong> &amp; <strong>DRFormer</strong> (Fu et al.)</td>
+              <td><em>Nature Communications</em> · <em>Brief. Bioinform.</em> · <em>Genes</em></td>
+              <td>Pre-trained genomic/RNA LM benchmark and multi-feature/Transformer classifiers explicitly evaluated on the <code>6,320 / 2,600</code> nRC split</td>
+            </tr>
+            <tr>
+              <td><strong>2026</strong></td>
+              <td><strong>structRFM</strong> (Zhu et al.)</td>
+              <td><em>Nature</em></td>
+              <td>Open structure-guided RNA foundation model evaluated across the 13 classes of the nRC benchmark (Extended Data Fig. 5c)</td>
             </tr>
           </tbody>
         </table>

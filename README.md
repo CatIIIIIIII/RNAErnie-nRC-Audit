@@ -27,7 +27,7 @@ We acknowledge that we did not catch the train–test overlap when adopting the 
 | Train (6,320) | `dataset_Rfam_6320_13classes.fasta` | `nRC/train.fa` | 1,335,121 | `ee6b760f4a31e79fa78a25528d0bae10b672ecdd640efaa3816a27a4e1b4f019` |
 | Test (2,600) | `dataset_Rfam_validated_2600_13classes.fasta` | `nRC/test.fa` | 513,679 | `4af288aa17dc5cbe05aecd49bce23462610831f495cc5adf1006c1bfd577b8f2` |
 
-The 347 overlapping records (13.35% of the test set; 347/347 identical ID, sequence, and label) originate from the upstream benchmark, which has been widely adopted across RNA classification literature (e.g., nRC 2017, ncRFP 2020, ncRDeep 2020, RNAGCN 2020/2022, ncRDense 2021, RNAErnie 2024, and BEACON NeurIPS 2024).
+The 347 overlapping records (13.35% of the test set; 347/347 identical ID, sequence, and label) originate from the upstream benchmark, which has been widely adopted across nearly a decade of ncRNA classification and RNA foundation model literature (2017–2026: e.g., nRC 2017, RNAGCN 2019, ncRFP/ncRDeep/ncrna-deep/RPC-snRC 2020, ncRDense/ncDLRES/NCYPred 2021, Jha et al. 2022, ncDENSE/MFPred/MncR 2023, RNAErnie *Nature Machine Intelligence* 2024, BEACON *NeurIPS* 2024, Creux et al. *PLOS Comput. Biol.* 2024, You et al. *Nature Communications* 2025, Xu et al. *Brief. Bioinform.* 2025, and structRFM *Nature* 2026).
 
 ### 2. Deduplicated Re-Evaluation (`N = 2,600` vs. `N = 2,253`)
 
