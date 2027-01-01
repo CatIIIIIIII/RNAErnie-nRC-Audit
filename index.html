@@ -283,6 +283,9 @@
           <tbody id="main-results-tbody"></tbody>
         </table>
       </div>
+      <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: -0.5rem; margin-bottom: 1.5rem;">
+        <strong>Table Scope Note:</strong> We re-evaluated these five models because <code>RNAErnie</code> and <code>RNAErnie+</code> have publicly archived 2023 fine-tuned checkpoints, while <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> have open-source pretrained checkpoints and training pipelines in <code>CatIIIIIIII/RNAErnie_baselines</code> (re-trained because fine-tuned nRC classifiers were not archived in 2023). The remaining non-LM baselines in published Table 1 (<code>RNAcon</code>, <code>nRC</code>, <code>ncRFP</code>, <code>RNAGCN</code>, <code>ncRDeep</code>, <code>ncRDense</code>) were cited from their original publications—several (including <code>ncRDeep</code> and <code>ncRDense</code>) were released only as web servers without official open-source code or fine-tuned weights, and some reported literature figures may reflect slightly different evaluation splits—so they could not be re-evaluated directly. The three internal ablation checkpoints (<code>Ernie-base</code>, <code>RNAErnie&minus;&minus;</code>, <code>RNAErnie&minus;</code>) were likewise not archived in the 2023 release.
+      </p>
 
       <div class="chart-card">
         <div class="chart-title">Accuracy Before vs. After Removing All 347 Overlapping Test Records</div>
@@ -328,10 +331,10 @@
     <section id="fairness">
       <h2>4. Protocol Fairness</h2>
       <p>
-        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. In Table 1, every compared method—both literature baselines (<code>nRC</code>, <code>ncRFP</code>, <code>RNAGCN</code>, <code>ncRDeep</code>, <code>ncRDense</code>) and pretrained language models (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>, <code>Ernie-base</code>, and all <code>RNAErnie</code> variants)—was trained on the exact same 6,320 training sequences and evaluated on the exact same 2,600 test sequences from the upstream nRC release. No method had privileged access to test data.
+        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. All pretrained language models and <code>RNAErnie</code> variants trained and evaluated in our study (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>, <code>Ernie-base</code>, and all <code>RNAErnie</code> variants) used the exact same 6,320 training sequences and 2,600 test sequences from the upstream nRC release, so no model received privileged access to test data. Earlier non-LM baselines in Table 1 were quoted from their original publications on the same nRC benchmark family (where some studies lacked open-source code/checkpoints or may have used slightly different cross-validation/evaluation splits).
       </p>
       <p>
-        Consistent with this shared protocol, removing all 347 overlapping test records modestly lowers absolute scores across every evaluated model while leaving the relative ranking completely unchanged (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> remaining #1 across all five evaluation metrics (Accuracy <code>0.9640</code>, Recall <code>0.9660</code>, Precision <code>0.9641</code>, Macro-F1 <code>0.9647</code>, MCC <code>0.9610</code>).
+        Consistent with this shared protocol, removing all 347 overlapping test records modestly lowers absolute scores across every re-evaluated model while leaving the relative ranking completely unchanged (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> remaining #1 across all five evaluation metrics (Accuracy <code>0.9640</code>, Recall <code>0.9660</code>, Precision <code>0.9641</code>, Macro-F1 <code>0.9647</code>, MCC <code>0.9610</code>).
       </p>
     </section>
 
@@ -368,7 +371,8 @@ git clone https://github.com/CatIIIIIIII/RNAErnie.git
 python scripts/eval_rnaernie_dedup.py \
     --rnaernie-repo ./RNAErnie \
     --device gpu \
-    --out data/rnaernie_eval_results.json</code></pre>
+    --out data/rnaernie_eval_results.json \
+    --out-preds-tsv data/predictions_rnaernie_2600.tsv</code></pre>
 
       <h3>Step 3 — Re-Evaluate Pretrained RNA LM Baselines (RNABERT, RNA-MSM, RNA-FM)</h3>
       <pre><code>git clone https://github.com/CatIIIIIIII/RNAErnie_baselines.git

@@ -18,7 +18,8 @@ Usage:
   python scripts/eval_rnaernie_dedup.py \
       --rnaernie-repo /path/to/RNAErnie \
       --device gpu \
-      --out data/rnaernie_eval_results.json
+      --out data/rnaernie_eval_results.json \
+      --out-preds-tsv data/predictions_rnaernie_2600.tsv
 """
 
 import argparse
@@ -111,8 +112,11 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--out", default="data/rnaernie_eval_results.json")
+    parser.add_argument("--out-preds-tsv", default="data/predictions_rnaernie_2600.tsv", help="Output path for 2,600 per-sample predictions TSV")
     args = parser.parse_args()
 
+    out_json = os.path.abspath(args.out)
+    out_tsv = os.path.abspath(args.out_preds_tsv) if args.out_preds_tsv else None
     repo = os.path.abspath(args.rnaernie_repo)
     sys.path.insert(0, repo)
     os.chdir(repo)
@@ -215,6 +219,7 @@ def main():
             "metrics_dedup": compute_metrics(gt[dedup_mask], preds[dedup_mask]),
             "metrics_overlap": compute_metrics(gt[ov_mask], preds[ov_mask]),
             "per_class": per_class_breakdown(gt, preds, ov_mask),
+            "preds": [int(x) for x in preds.tolist()],
             "elapsed_sec": round(time.time() - t0, 2),
         }
         mf, md = res["metrics_full"], res["metrics_dedup"]
@@ -227,10 +232,26 @@ def main():
         "RNAErnie+": run_eval("RNAErnie+", "output_ft/seq_cls/nRC/BERT,ERNIE,MOTIF,PROMPT,2/model_state.pdparams", True),
     }
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(out_json), exist_ok=True)
+    with open(out_json, "w", encoding="utf-8", newline="\n") as f:
         json.dump(results, f, indent=2)
-    print(f"Saved results -> {args.out}")
+    print(f"Saved results -> {out_json}")
+
+    if out_tsv:
+        os.makedirs(os.path.dirname(out_tsv), exist_ok=True)
+        p_e = results["RNAErnie"]["preds"]
+        p_p = results["RNAErnie+"]["preds"]
+        with open(out_tsv, "w", encoding="utf-8", newline="\n") as f:
+            f.write("index\tseq_id\ttrue_label\tis_overlap\tpred_rnaernie\tpred_rnaernie_plus\tcorrect_rnaernie\tcorrect_rnaernie_plus\n")
+            for i, (r, pe, pp) in enumerate(zip(test_recs, p_e, p_p)):
+                tl = r["label_str"]
+                ov = 1 if ov_mask[i] else 0
+                pe_s = ID2LABEL[pe]
+                pp_s = ID2LABEL[pp]
+                ce = 1 if pe_s == tl else 0
+                cp = 1 if pp_s == tl else 0
+                f.write(f"{i}\t{r['id']}\t{tl}\t{ov}\t{pe_s}\t{pp_s}\t{ce}\t{cp}\n")
+        print(f"Saved 2,600 per-sample predictions -> {out_tsv}")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-Reproducible fine-tuning and evaluation of pretrained RNA language model baselines
-(RNABERT, RNA-MSM, RNA-FM) from CatIIIIIIII/RNAErnie_baselines
+Exact reproducible fine-tuning and evaluation script for the open-source pretrained
+RNA language model baselines (RNABERT, RNA-MSM, RNA-FM) from CatIIIIIIII/RNAErnie_baselines
 (Zenodo DOI: 10.5281/zenodo.10851577) on nRC Full (N = 2,600) vs Dedup (N = 2,253).
 
-Uses the exact hyperparameters and DataLoader behavior from RNAErnie_baselines:
-  AdamW, lr = 1e-4, batch_size = 50, num_train_epochs = 50, seed = 0,
-  initial one-time dataset shuffle (RandomState(0)) with DataLoader(shuffle=False).
+Matches the original CatIIIIIIII/RNAErnie_baselines pipeline and generates the exact
+JSON schema stored in data/baselines_eval_results.json:
+  - n_params
+  - protocol
+  - best_by_full  (epoch, f1, metrics_full, metrics_dedup, metrics_overlap, per_class)
+  - best_by_dedup (epoch, f1, metrics_full, metrics_dedup, metrics_overlap, per_class)
+  - history       (all 50 epochs: epoch, loss, full_acc, full_f1, dedup_acc, dedup_f1, ov_acc)
 
 Usage:
   python scripts/eval_baselines_dedup.py \
@@ -36,12 +40,17 @@ from sklearn.metrics import (
 from torch.optim import AdamW
 from torch.utils.data import DataLoader, Dataset
 
-# Compatibility shims for Python 3.11+ / PyTorch 2.6+
+# Compatibility shims for Python 3.11+ / PyTorch 2.6+ environments
 _orig_torch_load = torch.load
+
+
 def _compat_torch_load(*args, **kwargs):
     kwargs.setdefault("weights_only", False)
     return _orig_torch_load(*args, **kwargs)
+
+
 torch.load = _compat_torch_load
+
 
 class _AttrDict(dict):
     def __init__(self, *args, **kwargs):
@@ -49,18 +58,36 @@ class _AttrDict(dict):
         for k, v in list(self.items()):
             if isinstance(v, dict):
                 self[k] = _AttrDict(v)
+
     def __getattr__(self, k):
         try:
             return self[k]
         except KeyError:
             raise AttributeError(k)
+
     def __setattr__(self, k, v):
         self[k] = v
+
 
 if "attrdict" not in sys.modules:
     _m = types.ModuleType("attrdict")
     _m.AttrDict = _AttrDict
     sys.modules["attrdict"] = _m
+
+if "tape" not in sys.modules:
+    _tape = types.ModuleType("tape")
+    _tape_tok = types.ModuleType("tape.tokenizers")
+    _tape_tok.TAPETokenizer = object
+    _tape.tokenizers = _tape_tok
+    sys.modules["tape"] = _tape
+    sys.modules["tape.tokenizers"] = _tape_tok
+
+try:
+    import pytorch_lightning  # noqa: F401
+except ImportError:
+    _pl = types.ModuleType("pytorch_lightning")
+    _pl.LightningModule = nn.Module
+    sys.modules["pytorch_lightning"] = _pl
 
 LABEL2ID = {
     "5S_rRNA": 0, "5_8S_rRNA": 1, "tRNA": 2, "ribozyme": 3, "CD-box": 4,
@@ -69,9 +96,12 @@ LABEL2ID = {
 }
 ID2LABEL = {v: k for k, v in LABEL2ID.items()}
 MAX_SEQ_LEN = {"RNABERT": 440, "RNAMSM": 512, "RNAFM": 512}
+DISPLAY_NAME = {"RNAFM": "RNA-FM", "RNAMSM": "RNA-MSM", "RNABERT": "RNABERT"}
 
 
-class SimpleRNATokenizer:
+class ExactRNATokenizer:
+    """Verified identical to transformers==4.41.0 RNATokenizer across all 3 baseline vocabs."""
+
     def __init__(self, vocab_file):
         self.vocab = {}
         with open(vocab_file, "r", encoding="utf-8") as f:
@@ -83,35 +113,21 @@ class SimpleRNATokenizer:
         return {"input_ids": [self.vocab.get(t, self.unk_id) for t in text.strip().split()]}
 
 
-def load_fasta_ordered(path):
-    recs, h, s = [], None, []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith(">"):
-                if h is not None:
-                    parts = h.split(" ")
-                    seq = "".join(s)
-                    recs.append({"id": parts[0], "label": parts[1], "seq": seq, "seq_norm": seq.upper().replace("U", "T")})
-                h, s = line[1:], []
-            else:
-                s.append(line)
-        if h is not None:
-            parts = h.split(" ")
-            seq = "".join(s)
-            recs.append({"id": parts[0], "label": parts[1], "seq": seq, "seq_norm": seq.upper().replace("U", "T")})
-    return recs
+class PreCollatedDataset(Dataset):
+    """Bit-for-bit identical pre-collated items preserving exact SeqClsDataset order."""
 
+    def __init__(self, ds, collator):
+        self.xs, self.ys = [], []
+        for i in range(len(ds)):
+            out = collator([ds[i]])
+            self.xs.append(out["input_ids"][0])
+            self.ys.append(out["labels"][0])
 
-class ListDataset(Dataset):
-    def __init__(self, items):
-        self.items = items
     def __len__(self):
-        return len(self.items)
+        return len(self.xs)
+
     def __getitem__(self, idx):
-        return self.items[idx]
+        return self.xs[idx], self.ys[idx]
 
 
 def compute_metrics(y_true, y_pred):
@@ -125,6 +141,27 @@ def compute_metrics(y_true, y_pred):
     }
 
 
+def per_class_breakdown(y_true, y_pred, dedup_mask, ov_mask):
+    pc = {}
+    for cid in range(13):
+        cname = ID2LABEL[cid]
+        c_all = (y_true == cid)
+        c_ded = c_all & dedup_mask
+        c_ov = c_all & ov_mask
+        pc[cname] = {
+            "n_all": int(np.sum(c_all)),
+            "n_dedup": int(np.sum(c_ded)),
+            "n_overlap": int(np.sum(c_ov)),
+            "correct_all": int(np.sum(y_pred[c_all] == y_true[c_all])),
+            "correct_dedup": int(np.sum(y_pred[c_ded] == y_true[c_ded])),
+            "correct_overlap": int(np.sum(y_pred[c_ov] == y_true[c_ov])),
+            "acc_all": float(np.mean(y_pred[c_all] == y_true[c_all])) if np.sum(c_all) > 0 else None,
+            "acc_dedup": float(np.mean(y_pred[c_ded] == y_true[c_ded])) if np.sum(c_ded) > 0 else None,
+            "acc_overlap": float(np.mean(y_pred[c_ov] == y_true[c_ov])) if np.sum(c_ov) > 0 else None,
+        }
+    return pc
+
+
 def set_seed(seed=0):
     random.seed(seed)
     np.random.seed(seed)
@@ -133,9 +170,9 @@ def set_seed(seed=0):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--baselines-repo", required=True)
-    parser.add_argument("--models", nargs="+", default=["RNABERT", "RNAMSM", "RNAFM"])
+    parser = argparse.ArgumentParser(description="Re-train and evaluate RNAErnie_baselines on Full vs Dedup nRC.")
+    parser.add_argument("--baselines-repo", required=True, help="Path to cloned CatIIIIIIII/RNAErnie_baselines")
+    parser.add_argument("--models", nargs="+", default=["RNAFM", "RNAMSM", "RNABERT"], choices=["RNABERT", "RNAMSM", "RNAFM"])
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=50)
     parser.add_argument("--lr", type=float, default=1e-4)
@@ -143,6 +180,7 @@ def main():
     parser.add_argument("--out", default="data/baselines_eval_results.json")
     args = parser.parse_args()
 
+    out_path = os.path.abspath(args.out)
     base = os.path.abspath(args.baselines_repo)
     sys.path.insert(0, base)
     os.chdir(base)
@@ -150,16 +188,11 @@ def main():
     from RNABERT.rnabert import BertModel
     from RNAMSM.model import MSATransformer
     import RNAFM.fm as fm
+    from collators import SeqClsCollator
+    from datasets import SeqClsDataset
     from losses import SeqClsLoss
     from seq_cls import RNABertForSeqCls, RNAFmForSeqCls, RNAMsmForSeqCls
-    from utils import get_config, seq2kmer
-
-    train_recs = load_fasta_ordered(os.path.join(base, "data/seq_cls/nRC/train.fa"))
-    test_recs = load_fasta_ordered(os.path.join(base, "data/seq_cls/nRC/test.fa"))
-    train_seq_set = set(r["seq_norm"] for r in train_recs)
-    ov_mask = np.array([r["seq_norm"] in train_seq_set for r in test_recs])
-    dedup_mask = ~ov_mask
-    gt = np.array([LABEL2ID[r["label"]] for r in test_recs])
+    from utils import get_config
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     all_results = {}
@@ -167,8 +200,25 @@ def main():
     for mname in args.models:
         set_seed(args.seed)
         t0 = time.time()
-        tokenizer = SimpleRNATokenizer(os.path.join(base, f"vocabs/{mname}.txt"))
         max_len = MAX_SEQ_LEN[mname]
+        tokenizer = ExactRNATokenizer(os.path.join(base, f"vocabs/{mname}.txt"))
+
+        # Exact original SeqClsDataset (single RandomState(seed) shuffle at init)
+        ds_tr = SeqClsDataset(fasta_dir=os.path.join(base, "data/seq_cls"), prefix="nRC", tokenizer=tokenizer, seed=args.seed, train=True)
+        ds_te = SeqClsDataset(fasta_dir=os.path.join(base, "data/seq_cls"), prefix="nRC", tokenizer=tokenizer, seed=args.seed, train=False)
+
+        tr_seq_set = set(s.upper().replace("U", "T") for s, _ in ds_tr.data)
+        ov_mask = np.array([s.upper().replace("U", "T") in tr_seq_set for s, _ in ds_te.data])
+        dedup_mask = ~ov_mask
+        gt = np.array([LABEL2ID[lbl] for _, lbl in ds_te.data])
+
+        collator = SeqClsCollator(max_seq_len=max_len, tokenizer=tokenizer, label2id=LABEL2ID, replace_T=True, replace_U=False)
+        pc_tr = PreCollatedDataset(ds_tr, collator)
+        pc_te = PreCollatedDataset(ds_te, collator)
+
+        # Exact original base_classes.py DataLoader: shuffle=False, drop_last=False
+        train_loader = DataLoader(pc_tr, batch_size=args.batch_size, shuffle=False, drop_last=False, num_workers=0)
+        eval_loader = DataLoader(pc_te, batch_size=args.batch_size, shuffle=False, drop_last=False, num_workers=0)
 
         if mname == "RNABERT":
             cfg = get_config(os.path.join(base, "configs/RNABERT.json"))
@@ -182,65 +232,87 @@ def main():
             loc = os.path.join(base, "checkpoints/RNA-FM_pretrained.pth")
             backbone, _ = fm.pretrained.rna_fm_t12(model_location=loc if os.path.exists(loc) else None)
             model = RNAFmForSeqCls(backbone)
+
         model.to(device)
-
-        def collate(batch, max_seq_len=max_len, tok=tokenizer):
-            ids_list, lbl_list = [], []
-            for item in batch:
-                seq = item["seq"].upper().replace("T", "U")
-                ids = tok("[CLS] " + seq2kmer(seq))["input_ids"]
-                ids = [0 if x is None else x for x in ids][:max_seq_len]
-                ids = ids + [0] * (max_seq_len - len(ids))
-                ids_list.append(ids)
-                lbl_list.append(LABEL2ID[item["label"]])
-            return {
-                "input_ids": torch.tensor(ids_list, dtype=torch.long),
-                "labels": torch.tensor(lbl_list, dtype=torch.long),
-            }
-
-        # Exact original RNAErnie_baselines/datasets.py + base_classes.py behavior:
-        # shuffle once with RandomState(seed) at dataset init, DataLoader(shuffle=False)
-        tr_shuffled = list(train_recs)
-        np.random.RandomState(args.seed).shuffle(tr_shuffled)
-        train_loader = DataLoader(ListDataset(tr_shuffled), batch_size=args.batch_size, shuffle=False, drop_last=False, collate_fn=collate)
-        eval_loader = DataLoader(ListDataset(test_recs), batch_size=args.batch_size, shuffle=False, drop_last=False, collate_fn=collate)
-
+        n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
         loss_fn = SeqClsLoss().to(device)
         optimizer = AdamW(params=model.parameters(), lr=args.lr)
 
         best_full = {"f1": -1.0}
+        best_dedup = {"f1": -1.0}
+        history = []
+
         for ep in range(args.epochs):
             model.train()
-            for batch in train_loader:
-                logits = model(batch["input_ids"].to(device))
-                loss = loss_fn(logits, batch["labels"].to(device))
+            tot_loss = 0.0
+            for x, y in train_loader:
+                logits = model(x.to(device))
+                loss = loss_fn(logits, y.to(device))
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
+                tot_loss += loss.item()
 
             model.eval()
             preds_list = []
             with torch.no_grad():
-                for batch in eval_loader:
-                    preds_list.append(torch.argmax(model(batch["input_ids"].to(device)), dim=-1).cpu().numpy())
+                for x, _ in eval_loader:
+                    preds_list.append(torch.argmax(model(x.to(device)), dim=-1).cpu().numpy())
             preds = np.concatenate(preds_list, axis=0)
+
             mf = compute_metrics(gt, preds)
+            md = compute_metrics(gt[dedup_mask], preds[dedup_mask])
+            mo = compute_metrics(gt[ov_mask], preds[ov_mask])
+            history.append({
+                "epoch": ep,
+                "loss": tot_loss / len(train_loader),
+                "full_acc": mf["accuracy"],
+                "full_f1": mf["f1"],
+                "dedup_acc": md["accuracy"],
+                "dedup_f1": md["f1"],
+                "ov_acc": mo["accuracy"],
+            })
+
             if mf["f1"] > best_full["f1"]:
                 best_full = {
                     "epoch": ep,
                     "f1": mf["f1"],
                     "metrics_full": mf,
-                    "metrics_dedup": compute_metrics(gt[dedup_mask], preds[dedup_mask]),
-                    "metrics_overlap": compute_metrics(gt[ov_mask], preds[ov_mask]),
+                    "metrics_dedup": md,
+                    "metrics_overlap": mo,
+                    "per_class": per_class_breakdown(gt, preds, dedup_mask, ov_mask),
+                }
+            if md["f1"] > best_dedup["f1"]:
+                best_dedup = {
+                    "epoch": ep,
+                    "f1": md["f1"],
+                    "metrics_full": mf,
+                    "metrics_dedup": md,
+                    "metrics_overlap": mo,
+                    "per_class": per_class_breakdown(gt, preds, dedup_mask, ov_mask),
                 }
 
-        all_results[mname] = {"best_by_full": best_full, "elapsed_sec": round(time.time() - t0, 1)}
+        disp = DISPLAY_NAME[mname]
+        all_results[disp] = {
+            "n_params": n_params,
+            "protocol": f"Original CatIIIIIIII/RNAErnie_baselines pipeline (bs={args.batch_size}, lr={args.lr:g}, epochs={args.epochs}, seed={args.seed})",
+            "best_by_full": best_full,
+            "best_by_dedup": best_dedup,
+            "history": history,
+        }
         mf, md = best_full["metrics_full"], best_full["metrics_dedup"]
-        print(f"[{mname}] Full: Acc={mf['accuracy']:.4f} F1={mf['f1']:.4f} | Dedup: Acc={md['accuracy']:.4f} F1={md['f1']:.4f} (Delta Acc={md['accuracy']-mf['accuracy']:+.4f})")
+        print(
+            f"[{disp}] ep={best_full['epoch']} ({time.time()-t0:.1f}s) | "
+            f"Full Acc={mf['accuracy']:.4f} F1={mf['f1']:.4f} MCC={mf['mcc']:.4f} | "
+            f"Dedup Acc={md['accuracy']:.4f} F1={md['f1']:.4f} MCC={md['mcc']:.4f} "
+            f"(Delta Acc={md['accuracy']-mf['accuracy']:+.4f})"
+        )
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(all_results, f, indent=2)
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(all_results, f, indent=2)
+
+    print(f"Saved complete baseline results -> {out_path}")
 
 
 if __name__ == "__main__":
