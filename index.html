@@ -59,7 +59,7 @@
       </div>
       <div class="kpi-card accent-teal">
         <div class="kpi-label">RNAErnie+ vs RNAErnie Gain</div>
-        <div class="kpi-value">+0.57 pp</div>
+        <div class="kpi-value">+0.58 pp</div>
         <div class="kpi-sub">Preserved &amp; slightly widened (was +0.50 pp on Full)</div>
       </div>
       <div class="kpi-card accent-teal">
@@ -78,7 +78,7 @@
           <button class="btn" id="copy-statement-btn" type="button" style="padding: 0.28rem 0.65rem; font-size: 0.78rem;">Copy Text</button>
         </div>
         <p class="statement-text" id="formal-statement">
-          We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.57 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
+          We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.58 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
         </p>
       </div>
 
@@ -94,14 +94,14 @@
           <div class="pillar-num">02 · TRANSPARENT RE-EVALUATION</div>
           <h3>Unmodified 2023 Checkpoints Re-Tested</h3>
           <p>
-            Using our publicly archived 2023 checkpoints and code, we reproduce Table 1 to four decimal places (<code>0.9638</code> / <code>0.9688</code>) and report complete metrics on the strictly unseen 2,253-sequence split alongside re-evaluated pretrained RNA language model baselines (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>).
+            Using our publicly archived 2023 checkpoints and code, we reproduce the published accuracies to four decimal places (<code>0.9638</code> / <code>0.9688</code>) and report complete metrics on the strictly unseen 2,253-sequence split alongside re-evaluated pretrained RNA language model baselines (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>).
           </p>
         </div>
         <div class="pillar">
           <div class="pillar-num">03 · FAIRNESS &amp; RANKING STABILITY</div>
           <h3>Identical Split, No Unfair Advantage</h3>
           <p>
-            Every model in Table 1 was trained and evaluated on the exact same upstream 6,320 / 2,600 split, so no method had an unfair protocol advantage. Deduplicated re-evaluation confirms that model rankings remain unchanged and RNAErnie+ retains #1 across all five metrics.
+            All five models included in our re-evaluation used the same upstream nRC training and test split. After removing the 347 overlapping test records, the observed ranking of these five models remained unchanged across all five evaluation metrics.
           </p>
         </div>
       </div>
@@ -284,7 +284,7 @@
         </table>
       </div>
       <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: -0.5rem; margin-bottom: 1.5rem;">
-        <strong>Table Scope Note:</strong> We re-evaluated these five models because <code>RNAErnie</code> and <code>RNAErnie+</code> have publicly archived 2023 fine-tuned checkpoints, while <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> have open-source pretrained checkpoints and training pipelines in <code>CatIIIIIIII/RNAErnie_baselines</code> (re-trained because fine-tuned nRC classifiers were not archived in 2023). The remaining non-LM baselines in published Table 1 (<code>RNAcon</code>, <code>nRC</code>, <code>ncRFP</code>, <code>RNAGCN</code>, <code>ncRDeep</code>, <code>ncRDense</code>) were cited from their original publications—several (including <code>ncRDeep</code> and <code>ncRDense</code>) were released only as web servers without official open-source code or fine-tuned weights, and some reported literature figures may reflect slightly different evaluation splits—so they could not be re-evaluated directly. The three internal ablation checkpoints (<code>Ernie-base</code>, <code>RNAErnie&minus;&minus;</code>, <code>RNAErnie&minus;</code>) were likewise not archived in the 2023 release.
+        <strong>Table Scope Note:</strong> We re-evaluated these five models because <code>RNAErnie</code> and <code>RNAErnie+</code> have publicly archived 2023 fine-tuned checkpoints, while <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> have open-source pretrained checkpoints and training pipelines in <code>CatIIIIIIII/RNAErnie_baselines</code> (re-trained because fine-tuned nRC classifiers were not archived in 2023). The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (<code>Ernie-base</code>, <code>RNAErnie&minus;&minus;</code>, <code>RNAErnie&minus;</code>) were likewise not archived in the 2023 release.
       </p>
 
       <div class="chart-card">
@@ -298,7 +298,7 @@
       </div>
 
       <div class="callout">
-        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall exactly (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.57 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) (Kendall's &tau; = 1.0)</strong>.<br /><br />
+        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall to four decimal places (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.58 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) across all five metrics (Kendall's &tau; = 1.0)</strong>.<br /><br />
         <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained using the original repository pipeline. All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and show accuracy drops of −0.50 pp, −1.39 pp, and −2.55 pp respectively after removing the 347 overlapping records.
       </div>
     </section>
@@ -331,10 +331,10 @@
     <section id="fairness">
       <h2>4. Protocol Fairness</h2>
       <p>
-        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. All pretrained language models and <code>RNAErnie</code> variants trained and evaluated in our study (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>, <code>Ernie-base</code>, and all <code>RNAErnie</code> variants) used the exact same 6,320 training sequences and 2,600 test sequences from the upstream nRC release, so no model received privileged access to test data. Earlier non-LM baselines in Table 1 were quoted from their original publications on the same nRC benchmark family (where some studies lacked open-source code/checkpoints or may have used slightly different cross-validation/evaluation splits).
+        All five models included in our re-evaluation (<code>RNAErnie+</code>, <code>RNA-FM</code>, <code>RNAErnie</code>, <code>RNA-MSM</code>, and <code>RNABERT</code>) used the same upstream nRC training (6,320) and test (2,600) split, so no model received privileged access to test data. The remaining literature baselines in Table 1 were originally reported using results cited from prior publications without available fine-tuned checkpoints or sample-level predictions.
       </p>
       <p>
-        Consistent with this shared protocol, removing all 347 overlapping test records modestly lowers absolute scores across every re-evaluated model while leaving the relative ranking completely unchanged (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> remaining #1 across all five evaluation metrics (Accuracy <code>0.9640</code>, Recall <code>0.9660</code>, Precision <code>0.9641</code>, Macro-F1 <code>0.9647</code>, MCC <code>0.9610</code>).
+        After removing the 347 overlapping test records, the observed ranking of all five re-evaluated models remained unchanged across all five evaluation metrics (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> retaining #1 across Accuracy (<code>0.9640</code>), Recall (<code>0.9660</code>), Precision (<code>0.9641</code>), Macro-F1 (<code>0.9647</code>), and MCC (<code>0.9610</code>).
       </p>
     </section>
 
@@ -342,7 +342,7 @@
     <section id="reproduce">
       <h2>5. Reproducibility Package &amp; Clean Benchmark Artifacts</h2>
       <p>
-        All scripts, per-sample predictions, dependency specifications, and clean benchmark files are packaged in <a href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie-nRC-Audit</a>. Reviewers and editors can independently verify every metric in under one second with zero GPU or third-party dependencies, or re-run full model inference from scratch:
+        All scripts, per-sample predictions, dependency specifications, and clean benchmark files are packaged in <a href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie-nRC-Audit</a>. Reviewers and editors can independently recompute all reported <code>RNAErnie</code> and <code>RNAErnie+</code> metrics from the released sample-level predictions using only the Python standard library, or re-run full model inference and baseline training from scratch:
       </p>
       <div class="action-row" style="margin-bottom: 1.25rem;">
         <a class="btn" href="data/predictions_rnaernie_2600.tsv" download>predictions_rnaernie_2600.tsv</a>
@@ -411,41 +411,41 @@ python scripts/eval_baselines_dedup.py \
           name: "RNAErnie+",
           source: "Released 2023 checkpoint",
           highlight: true,
-          full:  { n: 2600, acc: 0.9688, rec: 0.9688, prec: 0.9692, f1: 0.9688, mcc: 0.9663 },
-          dedup: { n: 2253, acc: 0.9640, rec: 0.9660, prec: 0.9641, f1: 0.9647, mcc: 0.9610 },
-          ov:    { n:  347, acc: 1.0000 }
+          full:  { n: 2600, correct: 2519, rec: 0.9688, prec: 0.9692, f1: 0.9688, mcc: 0.9663 },
+          dedup: { n: 2253, correct: 2172, rec: 0.9660, prec: 0.9641, f1: 0.9647, mcc: 0.9610 },
+          ov:    { n:  347, correct:  347 }
         },
         {
           name: "RNA-FM",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, acc: 0.9673, rec: 0.9673, prec: 0.9674, f1: 0.9673, mcc: 0.9646 },
-          dedup: { n: 2253, acc: 0.9623, rec: 0.9627, prec: 0.9611, f1: 0.9618, mcc: 0.9590 },
-          ov:    { n:  347, acc: 1.0000 }
+          full:  { n: 2600, correct: 2515, rec: 0.9673, prec: 0.9674, f1: 0.9673, mcc: 0.9646 },
+          dedup: { n: 2253, correct: 2168, rec: 0.9627, prec: 0.9611, f1: 0.9618, mcc: 0.9590 },
+          ov:    { n:  347, correct:  347 }
         },
         {
           name: "RNAErnie",
           source: "Released 2023 checkpoint",
           highlight: true,
-          full:  { n: 2600, acc: 0.9638, rec: 0.9638, prec: 0.9641, f1: 0.9639, mcc: 0.9608 },
-          dedup: { n: 2253, acc: 0.9583, rec: 0.9587, prec: 0.9579, f1: 0.9582, mcc: 0.9547 },
-          ov:    { n:  347, acc: 1.0000 }
+          full:  { n: 2600, correct: 2506, rec: 0.9638, prec: 0.9641, f1: 0.9639, mcc: 0.9608 },
+          dedup: { n: 2253, correct: 2159, rec: 0.9587, prec: 0.9579, f1: 0.9582, mcc: 0.9547 },
+          ov:    { n:  347, correct:  347 }
         },
         {
           name: "RNA-MSM",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, acc: 0.9069, rec: 0.9069, prec: 0.9101, f1: 0.9071, mcc: 0.8994 },
-          dedup: { n: 2253, acc: 0.8930, rec: 0.8930, prec: 0.8971, f1: 0.8924, mcc: 0.8841 },
-          ov:    { n:  347, acc: 0.9971 }
+          full:  { n: 2600, correct: 2358, rec: 0.9069, prec: 0.9101, f1: 0.9071, mcc: 0.8994 },
+          dedup: { n: 2253, correct: 2012, rec: 0.8930, prec: 0.8971, f1: 0.8924, mcc: 0.8841 },
+          ov:    { n:  347, correct:  346 }
         },
         {
           name: "RNABERT",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, acc: 0.7246, rec: 0.7246, prec: 0.7302, f1: 0.7247, mcc: 0.7022 },
-          dedup: { n: 2253, acc: 0.6991, rec: 0.6956, prec: 0.6971, f1: 0.6927, mcc: 0.6741 },
-          ov:    { n:  347, acc: 0.8905 }
+          full:  { n: 2600, correct: 1884, rec: 0.7246, prec: 0.7302, f1: 0.7247, mcc: 0.7022 },
+          dedup: { n: 2253, correct: 1575, rec: 0.6956, prec: 0.6971, f1: 0.6927, mcc: 0.6741 },
+          ov:    { n:  347, correct:  309 }
         }
       ]
     };
@@ -471,10 +471,12 @@ python scripts/eval_baselines_dedup.py \
       ovChart.appendChild(div);
     });
 
-    // Render Main Results Table
+    // Render Main Results Table (compute accuracy & delta from raw integer counts before rounding)
     const mainTbody = document.getElementById("main-results-tbody");
     AUDIT_DATA.models.forEach((m, idx) => {
-      const dAcc = m.dedup.acc - m.full.acc;
+      const fullAcc = m.full.correct / m.full.n;
+      const dedupAcc = m.dedup.correct / m.dedup.n;
+      const dAcc = dedupAcc - fullAcc;
       const dCls = Math.abs(dAcc) < 0.01 ? "delta-small" : (Math.abs(dAcc) < 0.02 ? "delta-med" : "delta-large");
       const tr1 = document.createElement("tr");
       if (m.highlight) tr1.className = "highlight-row" + (idx > 0 ? " subtle-divider" : "");
@@ -484,7 +486,7 @@ python scripts/eval_baselines_dedup.py \
         <td rowspan="2" style="color:var(--ink-secondary); font-size:0.82rem;">${m.source}</td>
         <td><span class="badge badge-navy">Full</span></td>
         <td class="num">${m.full.n.toLocaleString()}</td>
-        <td class="num">${fmt(m.full.acc)}</td>
+        <td class="num">${fmt(fullAcc)}</td>
         <td class="num">${fmt(m.full.rec)}</td>
         <td class="num">${fmt(m.full.prec)}</td>
         <td class="num">${fmt(m.full.f1)}</td>
@@ -496,7 +498,7 @@ python scripts/eval_baselines_dedup.py \
       tr2.innerHTML = `
         <td><span class="badge badge-teal">Dedup</span></td>
         <td class="num">${m.dedup.n.toLocaleString()}</td>
-        <td class="num">${fmt(m.dedup.acc)}</td>
+        <td class="num">${fmt(dedupAcc)}</td>
         <td class="num">${fmt(m.dedup.rec)}</td>
         <td class="num">${fmt(m.dedup.prec)}</td>
         <td class="num">${fmt(m.dedup.f1)}</td>
@@ -509,22 +511,24 @@ python scripts/eval_baselines_dedup.py \
     // Render Model Comparison Bar Chart
     const cmpChart = document.getElementById("model-comparison-chart");
     AUDIT_DATA.models.forEach(m => {
-      const dAcc = (m.dedup.acc - m.full.acc) * 100;
+      const fullAcc = m.full.correct / m.full.n;
+      const dedupAcc = m.dedup.correct / m.dedup.n;
+      const dAcc = (dedupAcc - fullAcc) * 100;
       const wrap = document.createElement("div");
       wrap.style.marginBottom = "0.95rem";
       wrap.innerHTML = `
         <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.28rem;">
           <strong>${m.name}</strong>
           <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--ink-secondary);">
-            Full ${fmtPct(m.full.acc)} &rarr; Dedup <strong>${fmtPct(m.dedup.acc)}</strong> (${dAcc.toFixed(2)} pp)
+            Full ${fmtPct(fullAcc)} &rarr; Dedup <strong>${fmtPct(dedupAcc)}</strong> (${dAcc.toFixed(2)} pp)
           </span>
         </div>
         <div style="display:grid; gap:4px;">
           <div style="height:12px; background:var(--surface-subtle); border-radius:4px; overflow:hidden;">
-            <div style="height:100%; width:${m.full.acc*100}%; background:#94a3b8;"></div>
+            <div style="height:100%; width:${fullAcc*100}%; background:#94a3b8;"></div>
           </div>
           <div style="height:12px; background:var(--surface-subtle); border-radius:4px; overflow:hidden;">
-            <div style="height:100%; width:${m.dedup.acc*100}%; background:${m.highlight ? 'var(--navy)' : '#475569'};"></div>
+            <div style="height:100%; width:${dedupAcc*100}%; background:${m.highlight ? 'var(--navy)' : '#475569'};"></div>
           </div>
         </div>
       `;

@@ -13,7 +13,7 @@ This repository hosts both the **reproducible audit & re-evaluation scripts** an
 
 ## Formal Author Statement
 
-> We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.57 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
+> We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.58 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
 
 ---
 
@@ -44,16 +44,16 @@ The 347 overlapping records (13.35% of the test set; 347/347 identical ID, seque
 | **RNABERT** | `RNAErnie_baselines` | Full | 2,600 | 0.7246 | 0.7246 | 0.7302 | 0.7247 | 0.7022 | |
 | **RNABERT** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.6991 | 0.6956 | 0.6971 | 0.6927 | 0.6741 | **−2.55 pp** |
 
-*Table Scope Note: We re-evaluated these five models because `RNAErnie` and `RNAErnie+` have publicly archived July 2023 checkpoints (reproducing Table 1 to four decimal places), and `RNA-FM`, `RNA-MSM`, and `RNABERT` have open-source pretrained checkpoints and training code in `CatIIIIIIII/RNAErnie_baselines` (re-trained using the original pipeline because fine-tuned nRC classifiers were not archived in 2023; `RNA-FM` 0.9673 vs Table 1 0.9656; `RNA-MSM` 0.9069 vs 0.9027; `RNABERT` 0.7246 vs 0.7142). The remaining non-LM baselines in published Table 1 (`RNAcon`, `nRC`, `ncRFP`, `RNAGCN`, `ncRDeep`, `ncRDense`) were quoted from their original publications—several (including `ncRDeep` and `ncRDense`) were released only as web servers without official open-source code or fine-tuned weights, and some reported literature numbers may reflect slightly different evaluation splits—so they were not re-evaluated. The three internal ablation checkpoints (`Ernie-base`, `RNAErnie−−`, `RNAErnie−`) were likewise not archived in the 2023 release. Across all five re-evaluated models, both the published Table 1 rank order (`RNAErnie+ > RNA-FM > RNAErnie > RNA-MSM > RNABERT`) and the Full-vs-Dedup rank order are 100% invariant (Kendall's τ = 1.0).*
+*Table Scope Note: We re-evaluated these five models because `RNAErnie` and `RNAErnie+` have publicly archived July 2023 checkpoints (reproducing the published accuracies to four decimal places), and `RNA-FM`, `RNA-MSM`, and `RNABERT` have open-source pretrained checkpoints and training code in `CatIIIIIIII/RNAErnie_baselines` (re-trained using the original pipeline because fine-tuned nRC classifiers were not archived in 2023; `RNA-FM` 0.9673 vs Table 1 0.9656; `RNA-MSM` 0.9069 vs 0.9027; `RNABERT` 0.7246 vs 0.7142). The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (`Ernie-base`, `RNAErnie−−`, `RNAErnie−`) were likewise not archived in the 2023 release.*
 
 ### 3. Protocol Fairness
-All methods in Table 1 were trained and evaluated on the identical upstream `6,320 / 2,600` split, so no method received an unfair protocol advantage. Deduplicated re-evaluation confirms that model rankings remain unchanged (Kendall's τ = 1.0) and `RNAErnie+` retains #1 across all five metrics.
+All five models included in our re-evaluation used the same upstream nRC training and test split. After removing the 347 overlapping test records, the observed ranking of these five models remained unchanged across all five evaluation metrics (Kendall's τ = 1.0), with `RNAErnie+` retaining #1.
 
 ---
 
 ## Quick Verification (Zero GPU, Zero Dependencies)
 
-Recompute every reported metric and per-class breakdown directly from the 2,600 sample-level predictions in under 1 second using only the Python 3 standard library:
+Reviewers and editors can independently recompute all reported `RNAErnie` and `RNAErnie+` metrics and 13-class breakdowns from the released sample-level predictions (`data/predictions_rnaernie_2600.tsv`) using only the Python 3 standard library:
 
 ```bash
 git clone https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit.git
