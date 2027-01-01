@@ -35,16 +35,16 @@ The 347 overlapping records (13.35% of the test set; 347/347 identical ID, seque
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **RNAErnie+** | Released 2023 checkpoint | Full | 2,600 | **0.9688** | **0.9688** | **0.9692** | **0.9688** | **0.9663** | |
 | **RNAErnie+** | Released 2023 checkpoint | **Dedup** | **2,253** | **0.9640** | **0.9660** | **0.9641** | **0.9647** | **0.9610** | **−0.48 pp** |
-| **RNA-FM** | `RNAErnie_baselines` | Full | 2,600 | 0.9673 | 0.9673 | 0.9674 | 0.9673 | 0.9646 | |
-| **RNA-FM** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.9623 | 0.9627 | 0.9611 | 0.9618 | 0.9590 | **−0.50 pp** |
+| **RNA-FM** | `RNAErnie_baselines` | Full | 2,600 | 0.9654 | 0.9654 | 0.9655 | 0.9654 | 0.9625 | |
+| **RNA-FM** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.9601 | 0.9597 | 0.9586 | 0.9590 | 0.9566 | **−0.53 pp** |
 | **RNAErnie** | Released 2023 checkpoint | Full | 2,600 | 0.9638 | 0.9638 | 0.9641 | 0.9639 | 0.9608 | |
 | **RNAErnie** | Released 2023 checkpoint | **Dedup** | **2,253** | 0.9583 | 0.9587 | 0.9579 | 0.9582 | 0.9547 | **−0.56 pp** |
-| **RNA-MSM** | `RNAErnie_baselines` | Full | 2,600 | 0.9069 | 0.9069 | 0.9101 | 0.9071 | 0.8994 | |
-| **RNA-MSM** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.8930 | 0.8930 | 0.8971 | 0.8924 | 0.8841 | **−1.39 pp** |
-| **RNABERT** | `RNAErnie_baselines` | Full | 2,600 | 0.7246 | 0.7246 | 0.7302 | 0.7247 | 0.7022 | |
-| **RNABERT** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.6991 | 0.6956 | 0.6971 | 0.6927 | 0.6741 | **−2.55 pp** |
+| **RNA-MSM** | `RNAErnie_baselines` | Full | 2,600 | 0.8962 | 0.8962 | 0.9017 | 0.8967 | 0.8879 | |
+| **RNA-MSM** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.8815 | 0.8837 | 0.8866 | 0.8811 | 0.8719 | **−1.47 pp** |
+| **RNABERT** | `RNAErnie_baselines` | Full | 2,600 | 0.7081 | 0.7081 | 0.7258 | 0.7131 | 0.6845 | |
+| **RNABERT** | `RNAErnie_baselines` | **Dedup** | **2,253** | 0.6733 | 0.6668 | 0.6846 | 0.6711 | 0.6462 | **−3.48 pp** |
 
-*Table Scope Note: We re-evaluated these five models because `RNAErnie` and `RNAErnie+` have publicly archived July 2023 checkpoints (reproducing the published accuracies to four decimal places), and `RNA-FM`, `RNA-MSM`, and `RNABERT` have open-source pretrained checkpoints and training code in `CatIIIIIIII/RNAErnie_baselines` (re-trained using the original pipeline because fine-tuned nRC classifiers were not archived in 2023; `RNA-FM` 0.9673 vs Table 1 0.9656; `RNA-MSM` 0.9069 vs 0.9027; `RNABERT` 0.7246 vs 0.7142). The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (`Ernie-base`, `RNAErnie−−`, `RNAErnie−`) were likewise not archived in the 2023 release.*
+*Table Scope Note: We re-evaluated these five models because `RNAErnie` and `RNAErnie+` have publicly archived July 2023 checkpoints (reproducing the published accuracies to four decimal places), and `RNA-FM`, `RNA-MSM`, and `RNABERT` have open-source pretrained checkpoints and training code in `CatIIIIIIII/RNAErnie_baselines` (trained for 50 epochs using the original pipeline and evaluated strictly at the final epoch with no test-set epoch selection; `RNA-FM` 0.9654 vs Table 1 0.9656; `RNA-MSM` 0.8962 vs 0.9027; `RNABERT` 0.7081 vs 0.7142). The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (`Ernie-base`, `RNAErnie−−`, `RNAErnie−`) were likewise not archived in the 2023 release.*
 
 ### 3. Protocol Fairness
 All five models included in our re-evaluation used the same upstream nRC training and test split. After removing the 347 overlapping test records, the observed ranking of these five models remained unchanged across all five evaluation metrics (Kendall's τ = 1.0), with `RNAErnie+` retaining #1.
@@ -53,7 +53,7 @@ All five models included in our re-evaluation used the same upstream nRC trainin
 
 ## Quick Verification (Zero GPU, Zero Dependencies)
 
-Reviewers and editors can independently recompute all reported `RNAErnie` and `RNAErnie+` metrics and 13-class breakdowns from the released sample-level predictions (`data/predictions_rnaernie_2600.tsv`) using only the Python 3 standard library:
+Reviewers and editors can independently recompute all reported metrics for all five re-evaluated models (`RNAErnie+`, `RNA-FM`, `RNAErnie`, `RNA-MSM`, `RNABERT`) and the 13-class breakdowns from the released 2,600 sample-level predictions (`data/predictions_rnaernie_2600.tsv` and `data/predictions_baselines_2600.tsv`) using only the Python 3 standard library:
 
 ```bash
 git clone https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit.git
@@ -72,7 +72,8 @@ python scripts/verify_from_predictions.py
 - `scripts/eval_rnaernie_dedup.py` — Evaluates the released 2023 `RNAErnie` and `RNAErnie+` checkpoints on both Full (2,600) and Deduplicated (2,253) test sets (includes PaddleNLP ≥ 2.6 decoder weight tie compatibility).
 - `scripts/eval_baselines_dedup.py` — Fine-tunes and evaluates `RNABERT`, `RNA-MSM`, and `RNA-FM` from `CatIIIIIIII/RNAErnie_baselines`.
 - `data/predictions_rnaernie_2600.tsv` — Sample-level predictions for all 2,600 nRC test records (`RNAErnie` and `RNAErnie+`, with overlap flags).
-- `data/baselines_eval_results.json` — Full 50-epoch evaluation histories and per-class metrics for `RNA-FM`, `RNA-MSM`, and `RNABERT`.
+- `data/predictions_baselines_2600.tsv` — Sample-level predictions for all 2,600 nRC test records (`RNA-FM`, `RNA-MSM`, and `RNABERT` at the final epoch, with overlap flags).
+- `data/baselines_eval_results.json` — Complete final-epoch metrics, per-class breakdowns, and 50-epoch training loss curves for `RNA-FM`, `RNA-MSM`, and `RNABERT`.
 - `data/nRC_test_dedup_2253.fa` — Clean non-overlapping nRC test set (2,253 records) for community reuse.
 - `data/overlap_347_ids.txt` — Exact TSV manifest of all 347 overlapping sequence IDs and classes.
 - `data/overlap_audit.json` & `data/results_summary.json` — Machine-readable provenance, overlap, and evaluation summaries.

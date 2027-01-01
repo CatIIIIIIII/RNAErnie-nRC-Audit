@@ -23,46 +23,44 @@
   "released_2023_checkpoints": {
     "RNAErnie+": {
       "published_table1": { "accuracy": 0.9688, "recall": 0.9688, "precision": 0.9691, "f1": 0.9687, "mcc": 0.9662 },
-      "full_2600":  { "n": 2600, "accuracy": 0.9688, "recall": 0.9688, "precision": 0.9692, "f1": 0.9688, "mcc": 0.9663 },
-      "dedup_2253": { "n": 2253, "accuracy": 0.9640, "recall": 0.9660, "precision": 0.9641, "f1": 0.9647, "mcc": 0.9610 },
-      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "full_2600":   { "n": 2600, "correct": 2519, "accuracy": 0.9688, "recall": 0.9688, "precision": 0.9692, "f1": 0.9688, "mcc": 0.9663 },
+      "dedup_2253":  { "n": 2253, "correct": 2172, "accuracy": 0.9640, "recall": 0.9660, "precision": 0.9641, "f1": 0.9647, "mcc": 0.9610 },
+      "overlap_347": { "n":  347, "correct":  347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
       "delta_dedup_minus_full": { "accuracy": -0.0048, "recall": -0.0028, "precision": -0.0051, "f1": -0.0040, "mcc": -0.0053 }
     },
     "RNAErnie": {
       "published_table1": { "accuracy": 0.9638, "recall": 0.9638, "precision": 0.9641, "f1": 0.9639, "mcc": 0.9608 },
-      "full_2600":  { "n": 2600, "accuracy": 0.9638, "recall": 0.9638, "precision": 0.9641, "f1": 0.9639, "mcc": 0.9608 },
-      "dedup_2253": { "n": 2253, "accuracy": 0.9583, "recall": 0.9587, "precision": 0.9579, "f1": 0.9582, "mcc": 0.9547 },
-      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "full_2600":   { "n": 2600, "correct": 2506, "accuracy": 0.9638, "recall": 0.9638, "precision": 0.9641, "f1": 0.9639, "mcc": 0.9608 },
+      "dedup_2253":  { "n": 2253, "correct": 2159, "accuracy": 0.9583, "recall": 0.9587, "precision": 0.9579, "f1": 0.9582, "mcc": 0.9547 },
+      "overlap_347": { "n":  347, "correct":  347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
       "delta_dedup_minus_full": { "accuracy": -0.0056, "recall": -0.0052, "precision": -0.0062, "f1": -0.0057, "mcc": -0.0061 }
     }
   },
-  "retrained_baselines_exact_orig_50ep_seed0": {
-    "protocol": "Unmodified CatIIIIIIII/RNAErnie_baselines (DataLoader shuffle=False, batch_size=50, lr=1e-4, AdamW, epochs=50, seed=0)",
+  "retrained_baselines_final_epoch_50ep_seed0": {
+    "protocol": "Original CatIIIIIIII/RNAErnie_baselines pipeline — final epoch (epoch 49) evaluated strictly without test-set epoch selection (batch_size=50, lr=1e-4, AdamW, epochs=50, seed=0)",
     "RNA-FM": {
       "published_table1_acc": 0.9656,
-      "best_epoch": 9,
-      "final_epoch49_full_acc": 0.9654,
-      "final_epoch49_dedup_acc": 0.9601,
-      "full_2600":  { "n": 2600, "accuracy": 0.9673, "recall": 0.9673, "precision": 0.9674, "f1": 0.9673, "mcc": 0.9646 },
-      "dedup_2253": { "n": 2253, "accuracy": 0.9623, "recall": 0.9627, "precision": 0.9611, "f1": 0.9618, "mcc": 0.9590 },
-      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
-      "delta_dedup_minus_full": { "accuracy": -0.0050, "f1": -0.0055, "mcc": -0.0055 }
+      "eval_epoch": 49,
+      "full_2600":   { "n": 2600, "correct": 2510, "accuracy": 0.9654, "recall": 0.9654, "precision": 0.9655, "f1": 0.9654, "mcc": 0.9625 },
+      "dedup_2253":  { "n": 2253, "correct": 2163, "accuracy": 0.9601, "recall": 0.9597, "precision": 0.9586, "f1": 0.9590, "mcc": 0.9566 },
+      "overlap_347": { "n":  347, "correct":  347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "delta_dedup_minus_full": { "accuracy": -0.0053, "recall": -0.0057, "precision": -0.0069, "f1": -0.0064, "mcc": -0.0059 }
     },
     "RNA-MSM": {
       "published_table1_acc": 0.9027,
-      "best_epoch": 47,
-      "full_2600":  { "n": 2600, "accuracy": 0.9069, "recall": 0.9069, "precision": 0.9101, "f1": 0.9071, "mcc": 0.8994 },
-      "dedup_2253": { "n": 2253, "accuracy": 0.8930, "recall": 0.8930, "precision": 0.8971, "f1": 0.8924, "mcc": 0.8841 },
-      "overlap_347": { "n": 347, "accuracy": 0.9971, "recall": 0.9833, "precision": 0.9833, "f1": 0.9815, "mcc": 0.9965 },
-      "delta_dedup_minus_full": { "accuracy": -0.0139, "f1": -0.0147, "mcc": -0.0153 }
+      "eval_epoch": 49,
+      "full_2600":   { "n": 2600, "correct": 2330, "accuracy": 0.8962, "recall": 0.8962, "precision": 0.9017, "f1": 0.8967, "mcc": 0.8879 },
+      "dedup_2253":  { "n": 2253, "correct": 1986, "accuracy": 0.8815, "recall": 0.8837, "precision": 0.8866, "f1": 0.8811, "mcc": 0.8719 },
+      "overlap_347": { "n":  347, "correct":  344, "accuracy": 0.9914, "recall": 0.9693, "precision": 0.9722, "f1": 0.9698, "mcc": 0.9896 },
+      "delta_dedup_minus_full": { "accuracy": -0.0147, "recall": -0.0125, "precision": -0.0151, "f1": -0.0156, "mcc": -0.0160 }
     },
     "RNABERT": {
       "published_table1_acc": 0.7142,
-      "best_epoch": 36,
-      "full_2600":  { "n": 2600, "accuracy": 0.7246, "recall": 0.7246, "precision": 0.7302, "f1": 0.7247, "mcc": 0.7022 },
-      "dedup_2253": { "n": 2253, "accuracy": 0.6991, "recall": 0.6956, "precision": 0.6971, "f1": 0.6927, "mcc": 0.6741 },
-      "overlap_347": { "n": 347, "accuracy": 0.8905, "recall": 0.8646, "precision": 0.7862, "f1": 0.8050, "mcc": 0.8699 },
-      "delta_dedup_minus_full": { "accuracy": -0.0255, "f1": -0.0320, "mcc": -0.0281 }
+      "eval_epoch": 49,
+      "full_2600":   { "n": 2600, "correct": 1841, "accuracy": 0.7081, "recall": 0.7081, "precision": 0.7258, "f1": 0.7131, "mcc": 0.6845 },
+      "dedup_2253":  { "n": 2253, "correct": 1517, "accuracy": 0.6733, "recall": 0.6668, "precision": 0.6846, "f1": 0.6711, "mcc": 0.6462 },
+      "overlap_347": { "n":  347, "correct":  324, "accuracy": 0.9337, "recall": 0.8901, "precision": 0.8225, "f1": 0.8350, "mcc": 0.9218 },
+      "delta_dedup_minus_full": { "accuracy": -0.0348, "recall": -0.0413, "precision": -0.0412, "f1": -0.0420, "mcc": -0.0383 }
     }
   }
 }

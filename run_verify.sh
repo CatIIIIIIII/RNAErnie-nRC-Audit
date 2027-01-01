@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "[1/2] Verifying all RNAErnie & RNAErnie+ metrics from 2,600 per-sample predictions (no GPU needed)..."
+echo "[1/2] Verifying all 5 re-evaluated models from 2,600 per-sample predictions (no GPU needed)..."
 python3 scripts/verify_from_predictions.py
 
 if [[ -n "${NRC_TRAIN:-}" && -n "${NRC_TEST:-}" ]]; then

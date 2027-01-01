@@ -298,8 +298,8 @@
       </div>
 
       <div class="callout">
-        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall to four decimal places (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.58 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) across all five metrics (Kendall's &tau; = 1.0)</strong>.<br /><br />
-        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained using the original repository pipeline. All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and show accuracy drops of −0.50 pp, −1.39 pp, and −2.55 pp respectively after removing the 347 overlapping records.
+        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall to four decimal places (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.58 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.35 pp &rarr; <strong>+0.40 pp</strong> in accuracy; +0.34 pp &rarr; <strong>+0.57 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) across all five metrics (Kendall's &tau; = 1.0)</strong>.<br /><br />
+        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were trained for 50 epochs using the original repository pipeline and evaluated strictly at the final epoch without test-set epoch selection. All three closely match 2023 Table 1 (<code>RNA-FM</code> 0.9654 vs. 0.9656 published; <code>RNA-MSM</code> 0.8962 vs. 0.9027; <code>RNABERT</code> 0.7081 vs. 0.7142) and show accuracy drops of −0.53 pp, −1.47 pp, and −3.48 pp respectively after removing the 347 overlapping records.
       </div>
     </section>
 
@@ -342,10 +342,11 @@
     <section id="reproduce">
       <h2>5. Reproducibility Package &amp; Clean Benchmark Artifacts</h2>
       <p>
-        All scripts, per-sample predictions, dependency specifications, and clean benchmark files are packaged in <a href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie-nRC-Audit</a>. Reviewers and editors can independently recompute all reported <code>RNAErnie</code> and <code>RNAErnie+</code> metrics from the released sample-level predictions using only the Python standard library, or re-run full model inference and baseline training from scratch:
+        All scripts, per-sample predictions for all five re-evaluated models, dependency specifications, and clean benchmark files are packaged in <a href="https://github.com/CatIIIIIIII/RNAErnie-nRC-Audit" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie-nRC-Audit</a>. Reviewers and editors can independently recompute all reported metrics for all five re-evaluated models from the released sample-level predictions using only the Python standard library, or re-run full model inference and baseline training from scratch:
       </p>
       <div class="action-row" style="margin-bottom: 1.25rem;">
         <a class="btn" href="data/predictions_rnaernie_2600.tsv" download>predictions_rnaernie_2600.tsv</a>
+        <a class="btn" href="data/predictions_baselines_2600.tsv" download>predictions_baselines_2600.tsv</a>
         <a class="btn" href="data/baselines_eval_results.json" download>baselines_eval_results.json</a>
         <a class="btn" href="data/results_summary.json" download>results_summary.json</a>
         <a class="btn" href="scripts/verify_from_predictions.py">verify_from_predictions.py</a>
@@ -379,7 +380,8 @@ python scripts/eval_rnaernie_dedup.py \
 python scripts/eval_baselines_dedup.py \
     --baselines-repo ./RNAErnie_baselines \
     --models RNABERT RNAMSM RNAFM \
-    --out data/baselines_eval_results.json</code></pre>
+    --out data/baselines_eval_results.json \
+    --out-preds-tsv data/predictions_baselines_2600.tsv</code></pre>
     </section>
 
     <footer>
@@ -419,8 +421,8 @@ python scripts/eval_baselines_dedup.py \
           name: "RNA-FM",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, correct: 2515, rec: 0.9673, prec: 0.9674, f1: 0.9673, mcc: 0.9646 },
-          dedup: { n: 2253, correct: 2168, rec: 0.9627, prec: 0.9611, f1: 0.9618, mcc: 0.9590 },
+          full:  { n: 2600, correct: 2510, rec: 0.9654, prec: 0.9655, f1: 0.9654, mcc: 0.9625 },
+          dedup: { n: 2253, correct: 2163, rec: 0.9597, prec: 0.9586, f1: 0.9590, mcc: 0.9566 },
           ov:    { n:  347, correct:  347 }
         },
         {
@@ -435,17 +437,17 @@ python scripts/eval_baselines_dedup.py \
           name: "RNA-MSM",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, correct: 2358, rec: 0.9069, prec: 0.9101, f1: 0.9071, mcc: 0.8994 },
-          dedup: { n: 2253, correct: 2012, rec: 0.8930, prec: 0.8971, f1: 0.8924, mcc: 0.8841 },
-          ov:    { n:  347, correct:  346 }
+          full:  { n: 2600, correct: 2330, rec: 0.8962, prec: 0.9017, f1: 0.8967, mcc: 0.8879 },
+          dedup: { n: 2253, correct: 1986, rec: 0.8837, prec: 0.8866, f1: 0.8811, mcc: 0.8719 },
+          ov:    { n:  347, correct:  344 }
         },
         {
           name: "RNABERT",
           source: "RNAErnie_baselines",
           highlight: false,
-          full:  { n: 2600, correct: 1884, rec: 0.7246, prec: 0.7302, f1: 0.7247, mcc: 0.7022 },
-          dedup: { n: 2253, correct: 1575, rec: 0.6956, prec: 0.6971, f1: 0.6927, mcc: 0.6741 },
-          ov:    { n:  347, correct:  309 }
+          full:  { n: 2600, correct: 1841, rec: 0.7081, prec: 0.7258, f1: 0.7131, mcc: 0.6845 },
+          dedup: { n: 2253, correct: 1517, rec: 0.6668, prec: 0.6846, f1: 0.6711, mcc: 0.6462 },
+          ov:    { n:  347, correct:  324 }
         }
       ]
     };
