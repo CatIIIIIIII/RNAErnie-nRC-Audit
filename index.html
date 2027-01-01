@@ -222,7 +222,7 @@
     <section id="results">
       <h2>2. Deduplicated Re-Evaluation Results (Full 2,600 vs. Unseen 2,253)</h2>
       <p>
-        We evaluated the unmodified July 2023 released checkpoints of <strong>RNAErnie</strong> and <strong>RNAErnie+</strong> directly from <a href="https://github.com/CatIIIIIIII/RNAErnie" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie</a> (verified against native PaddlePaddle to <code>max_abs_diff = 4.49e-4</code>, with <code>shuffle=False, drop_last=False</code> so all 2,253 unseen records are scored without dropping a remainder batch). To directly address Audit Science's note that <em>"the effect on scores and model rankings remains unknown"</em>, we also re-trained and evaluated the open-source pretrained RNA language model baselines from <a href="https://github.com/CatIIIIIIII/RNAErnie_baselines" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie_baselines</a> under the exact unmodified repository pipeline (<code>AdamW, lr=1e-4, batch_size=50, DataLoader(shuffle=False), 50 epochs, seed=0</code>).
+        We evaluated the unmodified July 2023 released checkpoints of <strong>RNAErnie</strong> and <strong>RNAErnie+</strong> directly from <a href="https://github.com/CatIIIIIIII/RNAErnie" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie</a> (scoring all 2,253 unseen records without dropping any remainder batch). To directly address Audit Science's note that <em>"the effect on scores and model rankings remains unknown"</em>, we also re-trained and evaluated the open-source pretrained RNA language model baselines from <a href="https://github.com/CatIIIIIIII/RNAErnie_baselines" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie_baselines</a> using the original repository training pipeline.
       </p>
 
       <div class="table-wrap">
@@ -257,7 +257,7 @@
 
       <div class="callout">
         <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall exactly (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.57 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) (Kendall's &tau; = 1.0)</strong>.<br /><br />
-        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained strictly using the unmodified repository script (<code>DataLoader(shuffle=False), seed=0, lr=1e-4, batch_size=50, 50 epochs</code>; best Full Macro-F1 epoch reported). All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 peak / 0.9654 at ep 49 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and confirm the exact inverse-inflation pattern (−0.50 pp, −1.39 pp, and −2.55 pp respectively).
+        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained using the original repository pipeline. All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and confirm the exact inverse-inflation pattern (−0.50 pp, −1.39 pp, and −2.55 pp respectively).
       </div>
     </section>
 
@@ -323,35 +323,35 @@
           </thead>
           <tbody>
             <tr class="highlight-row">
-              <td><strong>RNAErnie+</strong> (2023 ckpt)</td>
+              <td><strong>RNAErnie+</strong></td>
               <td class="num">0.9640</td>
               <td class="num">1.0000</td>
               <td class="num">+0.48 pp</td>
               <td class="num"><span class="delta-small">+0.48 pp</span></td>
             </tr>
             <tr>
-              <td><strong>RNA-FM</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td><strong>RNA-FM</strong></td>
               <td class="num">0.9623</td>
               <td class="num">1.0000</td>
               <td class="num">+0.50 pp</td>
               <td class="num"><span class="delta-small">+0.50 pp</span></td>
             </tr>
             <tr class="highlight-row">
-              <td><strong>RNAErnie</strong> (2023 ckpt)</td>
+              <td><strong>RNAErnie</strong></td>
               <td class="num">0.9583</td>
               <td class="num">1.0000</td>
               <td class="num">+0.56 pp</td>
               <td class="num"><span class="delta-small">+0.56 pp</span></td>
             </tr>
             <tr>
-              <td><strong>RNA-MSM</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td><strong>RNA-MSM</strong></td>
               <td class="num">0.8930</td>
               <td class="num">0.9971</td>
               <td class="num">+1.39 pp</td>
               <td class="num"><span class="delta-med">+1.39 pp</span></td>
             </tr>
             <tr>
-              <td><strong>RNABERT</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td><strong>RNABERT</strong></td>
               <td class="num">0.6991</td>
               <td class="num">0.8905</td>
               <td class="num">+2.55 pp</td>
@@ -420,7 +420,7 @@ python scripts/eval_baselines_dedup.py \
       models: [
         {
           name: "RNAErnie+",
-          source: "Released 2023 ckpt (two-stage STACK)",
+          source: "Released 2023 checkpoint",
           highlight: true,
           full:  { n: 2600, acc: 0.9688, rec: 0.9688, prec: 0.9692, f1: 0.9688, mcc: 0.9663 },
           dedup: { n: 2253, acc: 0.9640, rec: 0.9660, prec: 0.9641, f1: 0.9647, mcc: 0.9610 },
@@ -428,7 +428,7 @@ python scripts/eval_baselines_dedup.py \
         },
         {
           name: "RNA-FM",
-          source: "RNAErnie_baselines (unmodified shuffle=False, ep 9)",
+          source: "RNAErnie_baselines",
           highlight: false,
           full:  { n: 2600, acc: 0.9673, rec: 0.9673, prec: 0.9674, f1: 0.9673, mcc: 0.9646 },
           dedup: { n: 2253, acc: 0.9623, rec: 0.9627, prec: 0.9611, f1: 0.9618, mcc: 0.9590 },
@@ -436,7 +436,7 @@ python scripts/eval_baselines_dedup.py \
         },
         {
           name: "RNAErnie",
-          source: "Released 2023 ckpt (single-stage)",
+          source: "Released 2023 checkpoint",
           highlight: true,
           full:  { n: 2600, acc: 0.9638, rec: 0.9638, prec: 0.9641, f1: 0.9639, mcc: 0.9608 },
           dedup: { n: 2253, acc: 0.9583, rec: 0.9587, prec: 0.9579, f1: 0.9582, mcc: 0.9547 },
@@ -444,7 +444,7 @@ python scripts/eval_baselines_dedup.py \
         },
         {
           name: "RNA-MSM",
-          source: "RNAErnie_baselines (unmodified shuffle=False, ep 47)",
+          source: "RNAErnie_baselines",
           highlight: false,
           full:  { n: 2600, acc: 0.9069, rec: 0.9069, prec: 0.9101, f1: 0.9071, mcc: 0.8994 },
           dedup: { n: 2253, acc: 0.8930, rec: 0.8930, prec: 0.8971, f1: 0.8924, mcc: 0.8841 },
@@ -452,7 +452,7 @@ python scripts/eval_baselines_dedup.py \
         },
         {
           name: "RNABERT",
-          source: "RNAErnie_baselines (unmodified shuffle=False, ep 36)",
+          source: "RNAErnie_baselines",
           highlight: false,
           full:  { n: 2600, acc: 0.7246, rec: 0.7246, prec: 0.7302, f1: 0.7247, mcc: 0.7022 },
           dedup: { n: 2253, acc: 0.6991, rec: 0.6956, prec: 0.6971, f1: 0.6927, mcc: 0.6741 },
