@@ -1,0 +1,68 @@
+{
+  "paper": {
+    "title": "Multi-purpose RNA language modelling with motif-aware pretraining and type-guided fine-tuning",
+    "journal": "Nature Machine Intelligence",
+    "year": 2024,
+    "doi": "10.1038/s42256-024-00836-4",
+    "audit_finding": "https://audit.science/finding/12602"
+  },
+  "dataset_provenance": {
+    "upstream_repo": "https://github.com/IcarPA-TBlab/nRC",
+    "train_bytes": 1335121,
+    "train_sha256_raw": "ee6b760f4a31e79fa78a25528d0bae10b672ecdd640efaa3816a27a4e1b4f019",
+    "test_bytes": 513679,
+    "test_sha256_raw": "4af288aa17dc5cbe05aecd49bce23462610831f495cc5adf1006c1bfd577b8f2",
+    "byte_identical_to_upstream_2017": true,
+    "train_total": 6320,
+    "test_total": 2600,
+    "exact_overlap": 347,
+    "exact_overlap_pct": 13.35,
+    "dedup_test_total": 2253,
+    "label_conflicts": 0
+  },
+  "released_2023_checkpoints": {
+    "RNAErnie+": {
+      "published_table1": { "accuracy": 0.9688, "recall": 0.9688, "precision": 0.9691, "f1": 0.9687, "mcc": 0.9662 },
+      "full_2600":  { "n": 2600, "accuracy": 0.9688, "recall": 0.9688, "precision": 0.9692, "f1": 0.9688, "mcc": 0.9663 },
+      "dedup_2253": { "n": 2253, "accuracy": 0.9640, "recall": 0.9660, "precision": 0.9641, "f1": 0.9647, "mcc": 0.9610 },
+      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "delta_dedup_minus_full": { "accuracy": -0.0048, "recall": -0.0028, "precision": -0.0051, "f1": -0.0040, "mcc": -0.0053 }
+    },
+    "RNAErnie": {
+      "published_table1": { "accuracy": 0.9638, "recall": 0.9638, "precision": 0.9641, "f1": 0.9639, "mcc": 0.9608 },
+      "full_2600":  { "n": 2600, "accuracy": 0.9638, "recall": 0.9638, "precision": 0.9641, "f1": 0.9639, "mcc": 0.9608 },
+      "dedup_2253": { "n": 2253, "accuracy": 0.9583, "recall": 0.9587, "precision": 0.9579, "f1": 0.9582, "mcc": 0.9547 },
+      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "delta_dedup_minus_full": { "accuracy": -0.0056, "recall": -0.0052, "precision": -0.0062, "f1": -0.0057, "mcc": -0.0061 }
+    }
+  },
+  "retrained_baselines_exact_orig_50ep_seed0": {
+    "protocol": "Unmodified CatIIIIIIII/RNAErnie_baselines (DataLoader shuffle=False, batch_size=50, lr=1e-4, AdamW, epochs=50, seed=0)",
+    "RNA-FM": {
+      "published_table1_acc": 0.9656,
+      "best_epoch": 9,
+      "final_epoch49_full_acc": 0.9654,
+      "final_epoch49_dedup_acc": 0.9601,
+      "full_2600":  { "n": 2600, "accuracy": 0.9673, "recall": 0.9673, "precision": 0.9674, "f1": 0.9673, "mcc": 0.9646 },
+      "dedup_2253": { "n": 2253, "accuracy": 0.9623, "recall": 0.9627, "precision": 0.9611, "f1": 0.9618, "mcc": 0.9590 },
+      "overlap_347": { "n": 347, "accuracy": 1.0000, "recall": 1.0000, "precision": 1.0000, "f1": 1.0000, "mcc": 1.0000 },
+      "delta_dedup_minus_full": { "accuracy": -0.0050, "f1": -0.0055, "mcc": -0.0055 }
+    },
+    "RNA-MSM": {
+      "published_table1_acc": 0.9027,
+      "best_epoch": 47,
+      "full_2600":  { "n": 2600, "accuracy": 0.9069, "recall": 0.9069, "precision": 0.9101, "f1": 0.9071, "mcc": 0.8994 },
+      "dedup_2253": { "n": 2253, "accuracy": 0.8930, "recall": 0.8930, "precision": 0.8971, "f1": 0.8924, "mcc": 0.8841 },
+      "overlap_347": { "n": 347, "accuracy": 0.9971, "recall": 0.9833, "precision": 0.9833, "f1": 0.9815, "mcc": 0.9965 },
+      "delta_dedup_minus_full": { "accuracy": -0.0139, "f1": -0.0147, "mcc": -0.0153 }
+    },
+    "RNABERT": {
+      "published_table1_acc": 0.7142,
+      "best_epoch": 36,
+      "full_2600":  { "n": 2600, "accuracy": 0.7246, "recall": 0.7246, "precision": 0.7302, "f1": 0.7247, "mcc": 0.7022 },
+      "dedup_2253": { "n": 2253, "accuracy": 0.6991, "recall": 0.6956, "precision": 0.6971, "f1": 0.6927, "mcc": 0.6741 },
+      "overlap_347": { "n": 347, "accuracy": 0.8905, "recall": 0.8646, "precision": 0.7862, "f1": 0.8050, "mcc": 0.8699 },
+      "delta_dedup_minus_full": { "accuracy": -0.0255, "f1": -0.0320, "mcc": -0.0281 }
+    }
+  }
+}

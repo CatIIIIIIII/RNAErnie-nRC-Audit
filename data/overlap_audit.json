@@ -1,0 +1,141 @@
+{
+  "provenance": {
+    "train": {
+      "bytes": 1335121,
+      "sha256_raw": "ee6b760f4a31e79fa78a25528d0bae10b672ecdd640efaa3816a27a4e1b4f019",
+      "sha256_lf": "d48ff1151f09045c2c835ed43295ef3dc6f4254134c480c5b7a69ef05a5aa998"
+    },
+    "test": {
+      "bytes": 513679,
+      "sha256_raw": "4af288aa17dc5cbe05aecd49bce23462610831f495cc5adf1006c1bfd577b8f2",
+      "sha256_lf": "bdf321f226a4ada0a8033679ced6410987f4aea271cc5bafc347b3a2f392b631"
+    },
+    "matches_upstream_2017_train_raw": true,
+    "matches_upstream_2017_train_lf": true,
+    "matches_upstream_2017_test_raw": true,
+    "matches_upstream_2017_test_lf": true
+  },
+  "counts": {
+    "train_total": 6320,
+    "train_unique_seq": 6320,
+    "test_total": 2600,
+    "test_unique_seq": 2600,
+    "exact_overlap": 347,
+    "exact_overlap_pct": 13.35,
+    "exact_id_and_seq_match": 347,
+    "exact_label_same": 347,
+    "exact_label_diff": 0,
+    "dedup_test_total": 2253,
+    "train_rfam_families": 603,
+    "test_rfam_families": 318,
+    "shared_rfam_families": 264,
+    "test_in_train_rfam_family": 2536,
+    "test_in_train_rfam_family_pct": 97.54
+  },
+  "per_class": [
+    {
+      "class": "scaRNA",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 97,
+      "dedup_test_count": 103,
+      "overlap_pct": 48.5
+    },
+    {
+      "class": "IRES",
+      "train_count": 320,
+      "test_count": 200,
+      "overlap_count": 76,
+      "dedup_test_count": 124,
+      "overlap_pct": 38.0
+    },
+    {
+      "class": "leader",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 55,
+      "dedup_test_count": 145,
+      "overlap_pct": 27.5
+    },
+    {
+      "class": "Intron_gpII",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 40,
+      "dedup_test_count": 160,
+      "overlap_pct": 20.0
+    },
+    {
+      "class": "Intron_gpI",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 26,
+      "dedup_test_count": 174,
+      "overlap_pct": 13.0
+    },
+    {
+      "class": "5_8S_rRNA",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 16,
+      "dedup_test_count": 184,
+      "overlap_pct": 8.0
+    },
+    {
+      "class": "ribozyme",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 12,
+      "dedup_test_count": 188,
+      "overlap_pct": 6.0
+    },
+    {
+      "class": "riboswitch",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 7,
+      "dedup_test_count": 193,
+      "overlap_pct": 3.5
+    },
+    {
+      "class": "HACA-box",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 6,
+      "dedup_test_count": 194,
+      "overlap_pct": 3.0
+    },
+    {
+      "class": "CD-box",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 5,
+      "dedup_test_count": 195,
+      "overlap_pct": 2.5
+    },
+    {
+      "class": "miRNA",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 4,
+      "dedup_test_count": 196,
+      "overlap_pct": 2.0
+    },
+    {
+      "class": "5S_rRNA",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 3,
+      "dedup_test_count": 197,
+      "overlap_pct": 1.5
+    },
+    {
+      "class": "tRNA",
+      "train_count": 500,
+      "test_count": 200,
+      "overlap_count": 0,
+      "dedup_test_count": 200,
+      "overlap_pct": 0.0
+    }
+  ]
+}

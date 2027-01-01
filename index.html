@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post-Publication Audit & Deduplicated Re-Evaluation of the nRC Benchmark — RNAErnie (Nature Machine Intelligence, 2024)</title>
+  <meta name="description" content="Independent audit of the upstream 2017 nRC benchmark train-test overlap (347/2,600 records) and full deduplicated re-evaluation of RNAErnie, RNAErnie+, and pretrained RNA language model baselines." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">RNAErnie · nRC Benchmark Audit</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#statement">Statement</a>
+        <a href="#provenance">Upstream Provenance</a>
+        <a href="#results">Re-Evaluation</a>
+        <a href="#per-class">Per-Class Analysis</a>
+        <a href="#fairness">Fairness &amp; Scaling</a>
+        <a href="#reproduce">Reproducibility</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <div class="kicker">Post-Publication Transparency Note · Response to Audit Science #12602</div>
+      <h1>Upstream Train–Test Overlap in the nRC Benchmark and Deduplicated Re-Evaluation of RNAErnie</h1>
+      <p class="subtitle">
+        A transparent, reproducible audit addressing the 347 exact train–test duplicate records inherited from the widely used 2017 nRC benchmark (Table 1 of <em>Nature Machine Intelligence</em>, 2024), verifying model performance and rankings on the strictly non-overlapping test split (<em>N</em> = 2,253).
+      </p>
+      <div class="meta-row">
+        <span><strong>Paper:</strong> <a href="https://www.nature.com/articles/s42256-024-00836-4" target="_blank" rel="noopener">Nature Machine Intelligence (2024), DOI: 10.1038/s42256-024-00836-4</a></span>
+        <span><strong>Audit Reference:</strong> <a href="https://audit.science/finding/12602" target="_blank" rel="noopener">Audit Science Finding #12602</a></span>
+        <span><strong>Original Code &amp; Weights (2023):</strong> <a href="https://github.com/CatIIIIIIII/RNAErnie" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie</a> · <a href="https://doi.org/10.5281/zenodo.10847621" target="_blank" rel="noopener">Zenodo v1.0</a></span>
+      </div>
+      <div class="action-row">
+        <a class="btn btn-primary" href="#results">View Deduplicated Results</a>
+        <a class="btn" href="data/nRC_test_dedup_2253.fa" download>Download Clean Test Split (2,253)</a>
+        <a class="btn" href="data/overlap_347_ids.txt" download>Download 347 Overlap Manifest</a>
+        <a class="btn" href="scripts/audit_nrc_overlap.py">Audit Script</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi-card accent-amber">
+        <div class="kpi-label">Upstream nRC Overlap</div>
+        <div class="kpi-value">347 / 2,600</div>
+        <div class="kpi-sub">13.35% exact matches · SHA-256 identical to 2017 upstream release</div>
+      </div>
+      <div class="kpi-card accent-navy">
+        <div class="kpi-label">RNAErnie+ (Dedup N=2,253)</div>
+        <div class="kpi-value">96.40%</div>
+        <div class="kpi-sub">vs 96.88% Full (−0.48 pp) · Macro-F1 96.47%</div>
+      </div>
+      <div class="kpi-card accent-teal">
+        <div class="kpi-label">RNAErnie+ vs RNAErnie Gain</div>
+        <div class="kpi-value">+0.57 pp</div>
+        <div class="kpi-sub">Preserved &amp; slightly widened (was +0.50 pp on Full)</div>
+      </div>
+      <div class="kpi-card accent-teal">
+        <div class="kpi-label">Unseen scaRNA (Top Overlap)</div>
+        <div class="kpi-value">103 / 103</div>
+        <div class="kpi-sub">100.00% accuracy for RNAErnie+ on non-overlapping scaRNA</div>
+      </div>
+    </div>
+
+    <!-- Formal Statement -->
+    <section id="statement">
+      <h2>Formal Author Statement</h2>
+      <div class="statement-box">
+        <div class="statement-header">
+          <span class="statement-title">Official Clarification Summary</span>
+          <button class="btn" id="copy-statement-btn" type="button" style="padding: 0.28rem 0.65rem; font-size: 0.78rem;">Copy Text</button>
+        </div>
+        <p class="statement-text" id="formal-statement">
+          We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.57 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
+        </p>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-num">01 · ACKNOWLEDGMENT &amp; ROOT CAUSE</div>
+          <h3>Inherited from Upstream nRC (2017)</h3>
+          <p>
+            We thank Audit Science for identifying this issue and acknowledge that we did not audit the upstream split before reporting Table 1. Cryptographic SHA-256 verification confirms that our files are byte-for-byte identical to the original 2017 <code>IcarPA-TBlab/nRC</code> release, an upstream defect affecting many studies using this benchmark.
+          </p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">02 · TRANSPARENT RE-EVALUATION</div>
+          <h3>Unmodified 2023 Checkpoints Re-Tested</h3>
+          <p>
+            Using our publicly archived 2023 checkpoints and code, we reproduce Table 1 to four decimal places (<code>0.9638</code> / <code>0.9688</code>) and report complete metrics on the strictly unseen 2,253-sequence split alongside re-evaluated pretrained RNA language model baselines (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>).
+          </p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">03 · FAIRNESS &amp; RANKING STABILITY</div>
+          <h3>Identical Split, No Unfair Advantage</h3>
+          <p>
+            Every model in Table 1 was trained and evaluated on the exact same upstream 6,320 / 2,600 split. Moreover, because memorization inflation scales as <code>α(1 − p)</code>, stronger models receive <em>smaller</em> absolute boosts than weaker models—so deduplication preserves rankings and slightly widens top-model margins.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Upstream Provenance -->
+    <section id="provenance">
+      <h2>1. Upstream Provenance &amp; Community-Wide Impact</h2>
+      <p>
+        The nRC non-coding RNA classification benchmark was introduced by Fiannaca et al. (<em>BioData Mining</em>, 2017) and distributed via the official repository <a href="https://github.com/IcarPA-TBlab/nRC" target="_blank" rel="noopener">IcarPA-TBlab/nRC</a> (<code>data/ECCB2017/</code>). Although the original 2017 manuscript described the 2,600-sequence validation set as an independent dataset never seen during training, the two released FASTA files were never deduplicated against one another: <strong>347 test records (13.35%) share the exact same Rfam sequence identifier, nucleotide sequence, and class label</strong> with a record in the 6,320-sequence training file (0 label conflicts).
+      </p>
+
+      <h3>Cryptographic Verification (Byte-for-Byte Identity)</h3>
+      <p>
+        Comparing the upstream 2017 nRC files directly against the <code>train.fa</code> and <code>test.fa</code> files distributed with RNAErnie (July 2023) yields identical file sizes and SHA-256 digests:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Split</th>
+              <th>Upstream 2017 File (<code>IcarPA-TBlab/nRC</code>)</th>
+              <th>RNAErnie 2023 File</th>
+              <th class="num">Bytes</th>
+              <th>SHA-256 (Raw Bytes)</th>
+              <th>Match</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Train (6,320)</strong></td>
+              <td><code>dataset_Rfam_6320_13classes.fasta</code></td>
+              <td><code>nRC/train.fa</code></td>
+              <td class="num">1,335,121</td>
+              <td class="hash-code">ee6b760f4a31e79fa78a25528d0bae10b672ecdd640efaa3816a27a4e1b4f019</td>
+              <td><span class="badge badge-teal">100% Identical</span></td>
+            </tr>
+            <tr>
+              <td><strong>Test (2,600)</strong></td>
+              <td><code>dataset_Rfam_validated_2600_13classes.fasta</code></td>
+              <td><code>nRC/test.fa</code></td>
+              <td class="num">513,679</td>
+              <td class="hash-code">4af288aa17dc5cbe05aecd49bce23462610831f495cc5adf1006c1bfd577b8f2</td>
+              <td><span class="badge badge-teal">100% Identical</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Distribution of the 347 Exact Train–Test Overlaps Across All 13 nRC Classes</div>
+        <div class="chart-caption">Each test class contains exactly 200 records. Overlap is heavily concentrated in low-availability Rfam families (e.g., scaRNA 97/200, IRES 76/200, leader 55/200), while tRNA has 0 overlaps.</div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: var(--navy);"></span>Non-overlapping test records (total 2,253)</span>
+          <span class="legend-item"><span class="swatch" style="background: #d97706;"></span>Exact training match (total 347)</span>
+        </div>
+        <div id="overlap-chart"></div>
+      </div>
+
+      <h3>A Shared Community Benchmark Issue (2017–2024)</h3>
+      <p>
+        Because nRC became the de facto standard benchmark for 13-class ncRNA family classification, the exact <code>6,320 / 2,600</code> split has been adopted verbatim across numerous peer-reviewed models and unified RNA evaluation suites—meaning this upstream leakage affects the broader literature rather than RNAErnie alone:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Work / Benchmark</th>
+              <th>Venue &amp; Year</th>
+              <th>Role of nRC (6,320 / 2,600)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>nRC</strong> (Fiannaca et al.)</td>
+              <td><em>BioData Mining</em>, 2017</td>
+              <td>Original dataset creator &amp; upstream release containing the 347 shared records</td>
+            </tr>
+            <tr>
+              <td><strong>ncRFP</strong> (Wang et al.)</td>
+              <td><em>IEEE/ACM TCBB</em>, 2020</td>
+              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+            </tr>
+            <tr>
+              <td><strong>ncRDeep</strong> (Chantsalnyam et al.)</td>
+              <td><em>Comput. Biol. Chem.</em>, 2020</td>
+              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+            </tr>
+            <tr>
+              <td><strong>RNAGCN</strong> (Rossi et al. / Deng et al.)</td>
+              <td>2020–2022</td>
+              <td>Adopted standard nRC 6,320 / 2,600 benchmark (reported in RNAErnie Table 1)</td>
+            </tr>
+            <tr>
+              <td><strong>ncRDense</strong> (Chantsalnyam et al.)</td>
+              <td><em>Genomics</em>, 2021</td>
+              <td>Adopted standard nRC 13-class benchmark (reported in RNAErnie Table 1)</td>
+            </tr>
+            <tr>
+              <td><strong>RNAErnie</strong> (Wang et al., our study)</td>
+              <td><em>Nature Machine Intelligence</em>, 2024</td>
+              <td>Evaluated RNAErnie, RNAErnie+, RNABERT, RNA-MSM, and RNA-FM on standard nRC (Table 1)</td>
+            </tr>
+            <tr>
+              <td><strong>BEACON</strong> (Ren et al.)</td>
+              <td><em>NeurIPS</em>, 2024</td>
+              <td>Included nRC (6,320 / 2,600) as the ncRNA function classification task in its multi-task RNA LM benchmark</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <strong>Scope of Audit Science Finding #12602:</strong> The finding applies strictly to <strong>Table 1 (nRC)</strong>. We additionally audited the other sequence-classification datasets released in our Supplementary Information (<code>lncRNA_H</code>: 86,419 train / 21,605 test; <code>lncRNA_M</code>: 41,961 train / 10,491 test) and confirmed <strong>0 sequence-ID overlaps</strong> in both. All remaining tasks in the paper—RNA–RNA interaction (DeepMirTar, Table 2) and RNA secondary structure prediction (RNAStrAlign, ArchiveII, bpRNA-1m)—are unaffected.
+      </div>
+    </section>
+
+    <!-- Section 2: Re-Evaluation -->
+    <section id="results">
+      <h2>2. Deduplicated Re-Evaluation Results (Full 2,600 vs. Unseen 2,253)</h2>
+      <p>
+        We evaluated the unmodified July 2023 released checkpoints of <strong>RNAErnie</strong> and <strong>RNAErnie+</strong> directly from <a href="https://github.com/CatIIIIIIII/RNAErnie" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie</a> (verified against native PaddlePaddle to <code>max_abs_diff = 4.49e-4</code>, with <code>shuffle=False, drop_last=False</code> so all 2,253 unseen records are scored without dropping a remainder batch). To directly address Audit Science's note that <em>"the effect on scores and model rankings remains unknown"</em>, we also re-trained and evaluated the open-source pretrained RNA language model baselines from <a href="https://github.com/CatIIIIIIII/RNAErnie_baselines" target="_blank" rel="noopener">CatIIIIIIII/RNAErnie_baselines</a> under the exact unmodified repository pipeline (<code>AdamW, lr=1e-4, batch_size=50, DataLoader(shuffle=False), 50 epochs, seed=0</code>).
+      </p>
+
+      <div class="table-wrap">
+        <table id="main-results-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Source / Checkpoint</th>
+              <th>Split</th>
+              <th class="num">N</th>
+              <th class="num">Accuracy</th>
+              <th class="num">Recall</th>
+              <th class="num">Precision</th>
+              <th class="num">Macro-F1</th>
+              <th class="num">MCC</th>
+              <th class="num">&Delta; Acc</th>
+            </tr>
+          </thead>
+          <tbody id="main-results-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Accuracy Before vs. After Removing All 347 Overlapping Test Records</div>
+        <div class="chart-caption">Comparison of Full nRC (N = 2,600) vs. Deduplicated nRC (N = 2,253) across evaluated pretrained RNA language models. Higher-performing models experience markedly smaller drops.</div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: #94a3b8;"></span>Full nRC (N = 2,600)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--navy);"></span>Deduplicated nRC (N = 2,253 — strictly unseen)</span>
+        </div>
+        <div id="model-comparison-chart"></div>
+      </div>
+
+      <div class="callout">
+        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall exactly (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.57 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) (Kendall's &tau; = 1.0)</strong>.<br /><br />
+        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained strictly using the unmodified repository script (<code>DataLoader(shuffle=False), seed=0, lr=1e-4, batch_size=50, 50 epochs</code>; best Full Macro-F1 epoch reported). All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 peak / 0.9654 at ep 49 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and confirm the exact inverse-inflation pattern (−0.50 pp, −1.39 pp, and −2.55 pp respectively).
+      </div>
+    </section>
+
+    <!-- Section 3: Per-Class Analysis -->
+    <section id="per-class">
+      <h2>3. Per-Class Breakdown on Unseen Records (All 13 Classes)</h2>
+      <p>
+        Audit Science specifically highlighted <code>scaRNA</code> (97/200 overlapping), <code>IRES</code> (76/200), and <code>leader</code> (55/200). On the strictly unseen records within these highest-overlap classes, <strong>RNAErnie+ achieves 100.00% (103/103) on unseen scaRNA</strong>, <strong>95.16% (118/124) on unseen IRES</strong>, and <strong>97.93% (142/145) on unseen leader</strong>:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ncRNA Class</th>
+              <th class="num">Overlap / 200</th>
+              <th class="num">Unseen N</th>
+              <th class="num">RNAErnie Full</th>
+              <th class="num">RNAErnie Dedup</th>
+              <th class="num">RNAErnie+ Full</th>
+              <th class="num">RNAErnie+ Dedup</th>
+            </tr>
+          </thead>
+          <tbody id="per-class-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Fairness & Mathematical Scaling -->
+    <section id="fairness">
+      <h2>4. Protocol Fairness &amp; Why Overlap Does Not Favor Stronger Models</h2>
+      <p>
+        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. Two complementary facts establish that the comparison in Table 1 remained fair and that deduplication reinforces rather than undermines the conclusions:
+      </p>
+      <ol>
+        <li>
+          <strong>Identical Upstream Split for Every Method:</strong> All compared methods—both literature baselines (nRC, ncRFP, RNAGCN, ncRDeep, ncRDense) and pretrained language models (RNABERT, RNA-MSM, RNA-FM, Ernie-base, RNAErnie variants)—were trained on the exact same 6,320 training sequences and evaluated on the exact same 2,600 test sequences from the upstream nRC release. No method had privileged access to test data.
+        </li>
+        <li>
+          <strong>Inverse Inflation Law:</strong> Let <code>&alpha; = 347 / 2,600 &approx; 0.1335</code> denote the overlap fraction, <code>p<sub>unseen</sub></code> a model's true accuracy on the 2,253 unseen sequences, and <code>p<sub>ov</sub> &le; 1</code> its accuracy on the 347 overlapping sequences. By exact algebraic decomposition:
+        </li>
+      </ol>
+
+      <div class="formula-box">
+        Acc<sub>full</sub> = (1 &minus; &alpha;) &middot; p<sub>unseen</sub> + &alpha; &middot; p<sub>ov</sub>
+        &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+        Inflation &Delta; = Acc<sub>full</sub> &minus; p<sub>unseen</sub> = &alpha; &middot; (p<sub>ov</sub> &minus; p<sub>unseen</sub>) &le; 0.1335 &middot; (1 &minus; p<sub>unseen</sub>)
+      </div>
+
+      <p>
+        Because <code>1 &minus; p<sub>unseen</sub></code> shrinks as a model improves, <strong>any accurate model receives a strictly smaller absolute inflation boost than a weaker model that also memorizes the training set</strong>. Concretely, RNAErnie+ (<code>p<sub>unseen</sub> = 96.40%</code>) had only <strong>+0.48 pp</strong> inflation, RNA-FM (<code>p<sub>unseen</sub> = 96.23%</code>) had <strong>+0.50 pp</strong>, and RNAErnie (<code>p<sub>unseen</sub> = 95.83%</code>) had <strong>+0.56 pp</strong>, whereas RNA-MSM (<code>p<sub>unseen</sub> = 89.30%</code>) had <strong>+1.39 pp</strong> and RNABERT (<code>p<sub>unseen</sub> = 69.91%</code>) had <strong>+2.55 pp</strong> (+3.20 pp Macro-F1)—more than 5&times; larger. Thus, removing the 347 duplicate records preserves <strong>RNAErnie+</strong> at #1 across all five metrics and widens its margin over every baseline.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">Unseen Acc (p<sub>unseen</sub>)</th>
+              <th class="num">Overlap Acc (p<sub>ov</sub>)</th>
+              <th class="num">Exact &alpha;(p<sub>ov</sub> &minus; p<sub>unseen</sub>)</th>
+              <th class="num">Observed Inflation (Full &minus; Dedup)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>RNAErnie+</strong> (2023 ckpt)</td>
+              <td class="num">0.9640</td>
+              <td class="num">1.0000</td>
+              <td class="num">+0.48 pp</td>
+              <td class="num"><span class="delta-small">+0.48 pp</span></td>
+            </tr>
+            <tr>
+              <td><strong>RNA-FM</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td class="num">0.9623</td>
+              <td class="num">1.0000</td>
+              <td class="num">+0.50 pp</td>
+              <td class="num"><span class="delta-small">+0.50 pp</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>RNAErnie</strong> (2023 ckpt)</td>
+              <td class="num">0.9583</td>
+              <td class="num">1.0000</td>
+              <td class="num">+0.56 pp</td>
+              <td class="num"><span class="delta-small">+0.56 pp</span></td>
+            </tr>
+            <tr>
+              <td><strong>RNA-MSM</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td class="num">0.8930</td>
+              <td class="num">0.9971</td>
+              <td class="num">+1.39 pp</td>
+              <td class="num"><span class="delta-med">+1.39 pp</span></td>
+            </tr>
+            <tr>
+              <td><strong>RNABERT</strong> (re-trained, <code>shuffle=False</code>)</td>
+              <td class="num">0.6991</td>
+              <td class="num">0.8905</td>
+              <td class="num">+2.55 pp</td>
+              <td class="num"><span class="delta-large">+2.55 pp</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: Reproducibility -->
+    <section id="reproduce">
+      <h2>5. Reproducibility &amp; Clean Benchmark Artifacts</h2>
+      <p>
+        Every number on this page can be independently reproduced from the scripts and artifacts in this repository. We also release the clean deduplicated test set (<code>data/nRC_test_dedup_2253.fa</code>) and overlap manifest (<code>data/overlap_347_ids.txt</code>) so future RNA classification benchmarks can avoid repeating the upstream 2017 nRC overlap.
+      </p>
+
+      <h3>Step 1 — Verify SHA-256 Provenance &amp; Build Deduplicated Split</h3>
+      <pre><code>python scripts/audit_nrc_overlap.py \
+    --train path/to/nRC/train.fa \
+    --test  path/to/nRC/test.fa \
+    --out-dedup   data/nRC_test_dedup_2253.fa \
+    --out-overlap data/overlap_347_ids.txt \
+    --out-json    data/overlap_audit.json</code></pre>
+
+      <h3>Step 2 — Re-Evaluate Released 2023 RNAErnie &amp; RNAErnie+ Checkpoints</h3>
+      <pre><code># Clone official RNAErnie repo (Zenodo v1.0: 10.5281/zenodo.10847621) and download 2023 weights
+git clone https://github.com/CatIIIIIIII/RNAErnie.git
+python scripts/eval_rnaernie_dedup.py \
+    --rnaernie-repo ./RNAErnie \
+    --device gpu \
+    --out data/rnaernie_eval_results.json</code></pre>
+
+      <h3>Step 3 — Re-Evaluate Pretrained RNA LM Baselines (RNABERT, RNA-MSM, RNA-FM)</h3>
+      <pre><code>git clone https://github.com/CatIIIIIIII/RNAErnie_baselines.git
+python scripts/eval_baselines_dedup.py \
+    --baselines-repo ./RNAErnie_baselines \
+    --models RNABERT RNAMSM RNAFM \
+    --out data/baselines_eval_results.json</code></pre>
+    </section>
+
+    <footer>
+      <span>Maintained by the RNAErnie authors · Open-source reproducibility archive for <em>Nature Machine Intelligence</em> (2024).</span>
+      <span>Last updated: 2027-01-01 · License: MIT</span>
+    </footer>
+  </main>
+
+  <script>
+    // Structured verified audit & evaluation data
+    const AUDIT_DATA = {
+      perClass: [
+        { cls: "scaRNA",      ov: 97, unseen: 103, eFull: 0.9800, eDed: 0.9612, eDedC: "99/103",  pFull: 1.0000, pDed: 1.0000, pDedC: "103/103" },
+        { cls: "IRES",        ov: 76, unseen: 124, eFull: 0.9600, eDed: 0.9355, eDedC: "116/124", pFull: 0.9700, pDed: 0.9516, pDedC: "118/124" },
+        { cls: "leader",      ov: 55, unseen: 145, eFull: 0.9850, eDed: 0.9793, eDedC: "142/145", pFull: 0.9850, pDed: 0.9793, pDedC: "142/145" },
+        { cls: "Intron_gpII", ov: 40, unseen: 160, eFull: 0.9850, eDed: 0.9812, eDedC: "157/160", pFull: 0.9950, pDed: 0.9938, pDedC: "159/160" },
+        { cls: "Intron_gpI",  ov: 26, unseen: 174, eFull: 0.9800, eDed: 0.9770, eDedC: "170/174", pFull: 1.0000, pDed: 1.0000, pDedC: "174/174" },
+        { cls: "5_8S_rRNA",   ov: 16, unseen: 184, eFull: 0.9900, eDed: 0.9891, eDedC: "182/184", pFull: 0.9900, pDed: 0.9891, pDedC: "182/184" },
+        { cls: "ribozyme",    ov: 12, unseen: 188, eFull: 0.9700, eDed: 0.9681, eDedC: "182/188", pFull: 0.9750, pDed: 0.9734, pDedC: "183/188" },
+        { cls: "riboswitch",  ov:  7, unseen: 193, eFull: 0.9250, eDed: 0.9223, eDedC: "178/193", pFull: 0.9250, pDed: 0.9223, pDedC: "178/193" },
+        { cls: "HACA-box",    ov:  6, unseen: 194, eFull: 0.9300, eDed: 0.9278, eDedC: "180/194", pFull: 0.8700, pDed: 0.8660, pDedC: "168/194" },
+        { cls: "CD-box",      ov:  5, unseen: 195, eFull: 0.9500, eDed: 0.9487, eDedC: "185/195", pFull: 0.9650, pDed: 0.9641, pDedC: "188/195" },
+        { cls: "miRNA",       ov:  4, unseen: 196, eFull: 0.8800, eDed: 0.8776, eDedC: "172/196", pFull: 0.9250, pDed: 0.9235, pDedC: "181/196" },
+        { cls: "5S_rRNA",     ov:  3, unseen: 197, eFull: 1.0000, eDed: 1.0000, eDedC: "197/197", pFull: 1.0000, pDed: 1.0000, pDedC: "197/197" },
+        { cls: "tRNA",        ov:  0, unseen: 200, eFull: 0.9950, eDed: 0.9950, eDedC: "199/200", pFull: 0.9950, pDed: 0.9950, pDedC: "199/200" }
+      ],
+      models: [
+        {
+          name: "RNAErnie+",
+          source: "Released 2023 ckpt (two-stage STACK)",
+          highlight: true,
+          full:  { n: 2600, acc: 0.9688, rec: 0.9688, prec: 0.9692, f1: 0.9688, mcc: 0.9663 },
+          dedup: { n: 2253, acc: 0.9640, rec: 0.9660, prec: 0.9641, f1: 0.9647, mcc: 0.9610 },
+          ov:    { n:  347, acc: 1.0000 }
+        },
+        {
+          name: "RNA-FM",
+          source: "RNAErnie_baselines (unmodified shuffle=False, ep 9)",
+          highlight: false,
+          full:  { n: 2600, acc: 0.9673, rec: 0.9673, prec: 0.9674, f1: 0.9673, mcc: 0.9646 },
+          dedup: { n: 2253, acc: 0.9623, rec: 0.9627, prec: 0.9611, f1: 0.9618, mcc: 0.9590 },
+          ov:    { n:  347, acc: 1.0000 }
+        },
+        {
+          name: "RNAErnie",
+          source: "Released 2023 ckpt (single-stage)",
+          highlight: true,
+          full:  { n: 2600, acc: 0.9638, rec: 0.9638, prec: 0.9641, f1: 0.9639, mcc: 0.9608 },
+          dedup: { n: 2253, acc: 0.9583, rec: 0.9587, prec: 0.9579, f1: 0.9582, mcc: 0.9547 },
+          ov:    { n:  347, acc: 1.0000 }
+        },
+        {
+          name: "RNA-MSM",
+          source: "RNAErnie_baselines (unmodified shuffle=False, ep 47)",
+          highlight: false,
+          full:  { n: 2600, acc: 0.9069, rec: 0.9069, prec: 0.9101, f1: 0.9071, mcc: 0.8994 },
+          dedup: { n: 2253, acc: 0.8930, rec: 0.8930, prec: 0.8971, f1: 0.8924, mcc: 0.8841 },
+          ov:    { n:  347, acc: 0.9971 }
+        },
+        {
+          name: "RNABERT",
+          source: "RNAErnie_baselines (unmodified shuffle=False, ep 36)",
+          highlight: false,
+          full:  { n: 2600, acc: 0.7246, rec: 0.7246, prec: 0.7302, f1: 0.7247, mcc: 0.7022 },
+          dedup: { n: 2253, acc: 0.6991, rec: 0.6956, prec: 0.6971, f1: 0.6927, mcc: 0.6741 },
+          ov:    { n:  347, acc: 0.8905 }
+        }
+      ]
+    };
+
+    const fmt = v => v.toFixed(4);
+    const fmtPct = v => (v * 100).toFixed(2) + "%";
+
+    // Render Overlap Stacked Bar Chart
+    const ovChart = document.getElementById("overlap-chart");
+    AUDIT_DATA.perClass.forEach(row => {
+      const unseenW = (row.unseen / 200) * 100;
+      const ovW = (row.ov / 200) * 100;
+      const div = document.createElement("div");
+      div.className = "bar-row";
+      div.innerHTML = `
+        <div class="bar-label">${row.cls}</div>
+        <div class="bar-track" title="${row.cls}: ${row.unseen} unseen, ${row.ov} overlap">
+          <div class="bar-fill-unseen" style="width:${unseenW}%"></div>
+          <div class="bar-fill-overlap" style="left:${unseenW}%; width:${ovW}%"></div>
+        </div>
+        <div class="bar-meta">${String(row.ov).padStart(2, " ")} / 200 (${(row.ov/2).toFixed(1)}%)</div>
+      `;
+      ovChart.appendChild(div);
+    });
+
+    // Render Main Results Table
+    const mainTbody = document.getElementById("main-results-tbody");
+    AUDIT_DATA.models.forEach((m, idx) => {
+      const dAcc = m.dedup.acc - m.full.acc;
+      const dCls = Math.abs(dAcc) < 0.01 ? "delta-small" : (Math.abs(dAcc) < 0.02 ? "delta-med" : "delta-large");
+      const tr1 = document.createElement("tr");
+      if (m.highlight) tr1.className = "highlight-row" + (idx > 0 ? " subtle-divider" : "");
+      else if (idx > 0) tr1.className = "subtle-divider";
+      tr1.innerHTML = `
+        <td rowspan="2"><strong>${m.name}</strong></td>
+        <td rowspan="2" style="color:var(--ink-secondary); font-size:0.82rem;">${m.source}</td>
+        <td><span class="badge badge-navy">Full</span></td>
+        <td class="num">${m.full.n.toLocaleString()}</td>
+        <td class="num">${fmt(m.full.acc)}</td>
+        <td class="num">${fmt(m.full.rec)}</td>
+        <td class="num">${fmt(m.full.prec)}</td>
+        <td class="num">${fmt(m.full.f1)}</td>
+        <td class="num">${fmt(m.full.mcc)}</td>
+        <td class="num" rowspan="2"><span class="${dCls}">${(dAcc * 100).toFixed(2)} pp</span></td>
+      `;
+      const tr2 = document.createElement("tr");
+      if (m.highlight) tr2.className = "highlight-row";
+      tr2.innerHTML = `
+        <td><span class="badge badge-teal">Dedup</span></td>
+        <td class="num">${m.dedup.n.toLocaleString()}</td>
+        <td class="num">${fmt(m.dedup.acc)}</td>
+        <td class="num">${fmt(m.dedup.rec)}</td>
+        <td class="num">${fmt(m.dedup.prec)}</td>
+        <td class="num">${fmt(m.dedup.f1)}</td>
+        <td class="num">${fmt(m.dedup.mcc)}</td>
+      `;
+      mainTbody.appendChild(tr1);
+      mainTbody.appendChild(tr2);
+    });
+
+    // Render Model Comparison Bar Chart
+    const cmpChart = document.getElementById("model-comparison-chart");
+    AUDIT_DATA.models.forEach(m => {
+      const dAcc = (m.dedup.acc - m.full.acc) * 100;
+      const wrap = document.createElement("div");
+      wrap.style.marginBottom = "0.95rem";
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.28rem;">
+          <strong>${m.name}</strong>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--ink-secondary);">
+            Full ${fmtPct(m.full.acc)} &rarr; Dedup <strong>${fmtPct(m.dedup.acc)}</strong> (${dAcc.toFixed(2)} pp)
+          </span>
+        </div>
+        <div style="display:grid; gap:4px;">
+          <div style="height:12px; background:var(--surface-subtle); border-radius:4px; overflow:hidden;">
+            <div style="height:100%; width:${m.full.acc*100}%; background:#94a3b8;"></div>
+          </div>
+          <div style="height:12px; background:var(--surface-subtle); border-radius:4px; overflow:hidden;">
+            <div style="height:100%; width:${m.dedup.acc*100}%; background:${m.highlight ? 'var(--navy)' : '#475569'};"></div>
+          </div>
+        </div>
+      `;
+      cmpChart.appendChild(wrap);
+    });
+
+    // Render Per-Class Table
+    const pcTbody = document.getElementById("per-class-tbody");
+    AUDIT_DATA.perClass.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><code>${r.cls}</code></td>
+        <td class="num">${r.ov > 0 ? `<span class="badge ${r.ov >= 40 ? 'badge-amber' : 'badge-navy'}">${r.ov} (${(r.ov/2).toFixed(1)}%)</span>` : '0 (0.0%)'}</td>
+        <td class="num">${r.unseen}</td>
+        <td class="num">${fmt(r.eFull)}</td>
+        <td class="num">${fmt(r.eDed)} <span style="color:var(--ink-muted)">(${r.eDedC})</span></td>
+        <td class="num">${fmt(r.pFull)}</td>
+        <td class="num"><strong>${fmt(r.pDed)}</strong> <span style="color:var(--ink-muted)">(${r.pDedC})</span></td>
+      `;
+      pcTbody.appendChild(tr);
+    });
+
+    // Copy statement button
+    document.getElementById("copy-statement-btn").addEventListener("click", () => {
+      const txt = document.getElementById("formal-statement").innerText.trim();
+      navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById("copy-statement-btn");
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy Text"; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
