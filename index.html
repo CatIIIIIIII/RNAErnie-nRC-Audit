@@ -19,7 +19,7 @@
         <a href="#provenance">Upstream Provenance</a>
         <a href="#results">Re-Evaluation</a>
         <a href="#per-class">Per-Class Analysis</a>
-        <a href="#fairness">Fairness &amp; Scaling</a>
+        <a href="#fairness">Protocol Fairness</a>
         <a href="#reproduce">Reproducibility</a>
       </nav>
     </div>
@@ -101,7 +101,7 @@
           <div class="pillar-num">03 · FAIRNESS &amp; RANKING STABILITY</div>
           <h3>Identical Split, No Unfair Advantage</h3>
           <p>
-            Every model in Table 1 was trained and evaluated on the exact same upstream 6,320 / 2,600 split. Moreover, because memorization inflation scales as <code>α(1 − p)</code>, stronger models receive <em>smaller</em> absolute boosts than weaker models—so deduplication preserves rankings and slightly widens top-model margins.
+            Every model in Table 1 was trained and evaluated on the exact same upstream 6,320 / 2,600 split, so no method had an unfair protocol advantage. Deduplicated re-evaluation confirms that model rankings remain unchanged and RNAErnie+ retains #1 across all five metrics.
           </p>
         </div>
       </div>
@@ -296,7 +296,7 @@
 
       <div class="callout">
         <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall exactly (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.57 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.15 pp &rarr; <strong>+0.18 pp</strong> in accuracy; +0.15 pp &rarr; <strong>+0.30 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) (Kendall's &tau; = 1.0)</strong>.<br /><br />
-        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained using the original repository pipeline. All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and confirm the exact inverse-inflation pattern (−0.50 pp, −1.39 pp, and −2.55 pp respectively).
+        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained using the original repository pipeline. All three align closely with 2023 Table 1 (<code>RNA-FM</code> 0.9673 vs. 0.9656 published; <code>RNA-MSM</code> 0.9069 vs. 0.9027; <code>RNABERT</code> 0.7246 vs. 0.7142) and show accuracy drops of −0.50 pp, −1.39 pp, and −2.55 pp respectively after removing the 347 overlapping records.
       </div>
     </section>
 
@@ -324,81 +324,15 @@
       </div>
     </section>
 
-    <!-- Section 4: Fairness & Mathematical Scaling -->
+    <!-- Section 4: Protocol Fairness -->
     <section id="fairness">
-      <h2>4. Protocol Fairness &amp; Why Overlap Does Not Favor Stronger Models</h2>
+      <h2>4. Protocol Fairness</h2>
       <p>
-        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. Two complementary facts establish that the comparison in Table 1 remained fair and that deduplication reinforces rather than undermines the conclusions:
+        A natural concern with any train–test overlap is whether it creates an <em>unfair</em> comparison among methods. In Table 1, every compared method—both literature baselines (<code>nRC</code>, <code>ncRFP</code>, <code>RNAGCN</code>, <code>ncRDeep</code>, <code>ncRDense</code>) and pretrained language models (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>, <code>Ernie-base</code>, and all <code>RNAErnie</code> variants)—was trained on the exact same 6,320 training sequences and evaluated on the exact same 2,600 test sequences from the upstream nRC release. No method had privileged access to test data.
       </p>
-      <ol>
-        <li>
-          <strong>Identical Upstream Split for Every Method:</strong> All compared methods—both literature baselines (nRC, ncRFP, RNAGCN, ncRDeep, ncRDense) and pretrained language models (RNABERT, RNA-MSM, RNA-FM, Ernie-base, RNAErnie variants)—were trained on the exact same 6,320 training sequences and evaluated on the exact same 2,600 test sequences from the upstream nRC release. No method had privileged access to test data.
-        </li>
-        <li>
-          <strong>Smaller Inflation for Stronger Models:</strong> Let <code>&alpha; = 347 / 2,600 &approx; 0.1335</code> denote the overlap fraction, <code>p<sub>unseen</sub></code> a model's true accuracy on the 2,253 unseen sequences, and <code>p<sub>ov</sub> &le; 1</code> its accuracy on the 347 overlapping sequences. By exact algebraic decomposition:
-        </li>
-      </ol>
-
-      <div class="formula-box">
-        Acc<sub>full</sub> = (1 &minus; &alpha;) &middot; p<sub>unseen</sub> + &alpha; &middot; p<sub>ov</sub>
-        &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
-        Inflation &Delta; = Acc<sub>full</sub> &minus; p<sub>unseen</sub> = &alpha; &middot; (p<sub>ov</sub> &minus; p<sub>unseen</sub>) &le; 0.1335 &middot; (1 &minus; p<sub>unseen</sub>)
-      </div>
-
       <p>
-        Because <code>1 &minus; p<sub>unseen</sub></code> shrinks as a model improves, <strong>any accurate model receives a strictly smaller absolute inflation boost than a weaker model that also memorizes the training set</strong>. Concretely, RNAErnie+ (<code>p<sub>unseen</sub> = 96.40%</code>) had only <strong>+0.48 pp</strong> inflation, RNA-FM (<code>p<sub>unseen</sub> = 96.23%</code>) had <strong>+0.50 pp</strong>, and RNAErnie (<code>p<sub>unseen</sub> = 95.83%</code>) had <strong>+0.56 pp</strong>, whereas RNA-MSM (<code>p<sub>unseen</sub> = 89.30%</code>) had <strong>+1.39 pp</strong> and RNABERT (<code>p<sub>unseen</sub> = 69.91%</code>) had <strong>+2.55 pp</strong> (+3.20 pp Macro-F1)—more than 5&times; larger. Thus, removing the 347 duplicate records preserves <strong>RNAErnie+</strong> at #1 across all five metrics and widens its margin over every baseline.
+        Consistent with this shared protocol, removing all 347 overlapping test records modestly lowers absolute scores across every evaluated model while leaving the relative ranking completely unchanged (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> remaining #1 across all five evaluation metrics (Accuracy <code>0.9640</code>, Recall <code>0.9660</code>, Precision <code>0.9641</code>, Macro-F1 <code>0.9647</code>, MCC <code>0.9610</code>).
       </p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th class="num">Unseen Acc (p<sub>unseen</sub>)</th>
-              <th class="num">Overlap Acc (p<sub>ov</sub>)</th>
-              <th class="num">Exact &alpha;(p<sub>ov</sub> &minus; p<sub>unseen</sub>)</th>
-              <th class="num">Observed Inflation (Full &minus; Dedup)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="highlight-row">
-              <td><strong>RNAErnie+</strong></td>
-              <td class="num">0.9640</td>
-              <td class="num">1.0000</td>
-              <td class="num">+0.48 pp</td>
-              <td class="num"><span class="delta-small">+0.48 pp</span></td>
-            </tr>
-            <tr>
-              <td><strong>RNA-FM</strong></td>
-              <td class="num">0.9623</td>
-              <td class="num">1.0000</td>
-              <td class="num">+0.50 pp</td>
-              <td class="num"><span class="delta-small">+0.50 pp</span></td>
-            </tr>
-            <tr class="highlight-row">
-              <td><strong>RNAErnie</strong></td>
-              <td class="num">0.9583</td>
-              <td class="num">1.0000</td>
-              <td class="num">+0.56 pp</td>
-              <td class="num"><span class="delta-small">+0.56 pp</span></td>
-            </tr>
-            <tr>
-              <td><strong>RNA-MSM</strong></td>
-              <td class="num">0.8930</td>
-              <td class="num">0.9971</td>
-              <td class="num">+1.39 pp</td>
-              <td class="num"><span class="delta-med">+1.39 pp</span></td>
-            </tr>
-            <tr>
-              <td><strong>RNABERT</strong></td>
-              <td class="num">0.6991</td>
-              <td class="num">0.8905</td>
-              <td class="num">+2.55 pp</td>
-              <td class="num"><span class="delta-large">+2.55 pp</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <!-- Section 5: Reproducibility -->

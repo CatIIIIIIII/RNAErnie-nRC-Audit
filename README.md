@@ -46,8 +46,8 @@ The 347 overlapping records (13.35% of the test set; 347/347 identical ID, seque
 
 *Note: `RNAErnie` and `RNAErnie+` were evaluated directly from the unmodified July 2023 checkpoints (reproducing published Table 1 to four decimal places). Because `CatIIIIIIII/RNAErnie_baselines` archived training code and pretrained weights rather than 2023 fine-tuned classifiers, `RNA-FM`, `RNA-MSM`, and `RNABERT` were re-trained using the original repository pipeline (`RNA-FM` 0.9673 vs Table 1 0.9656; `RNA-MSM` 0.9069 vs 0.9027; `RNABERT` 0.7246 vs 0.7142). Across all five models, both the exact published Table 1 rank order (`RNAErnie+ > RNA-FM > RNAErnie > RNA-MSM > RNABERT`) and the Full-vs-Dedup rank order are 100% invariant (Kendall's τ = 1.0).*
 
-### 3. Protocol Fairness & Smaller Inflation for Stronger Models
-All methods in Table 1 used the identical upstream `6,320 / 2,600` split, so no method received an unfair protocol advantage. Furthermore, for overlap fraction $\alpha = 347 / 2600 \approx 0.1335$, memorization-induced accuracy inflation is bounded by $\Delta \le \alpha (1 - p_{\text{unseen}})$: higher-performing models suffer *smaller* absolute inflation than weaker models.
+### 3. Protocol Fairness
+All methods in Table 1 were trained and evaluated on the identical upstream `6,320 / 2,600` split, so no method received an unfair protocol advantage. Deduplicated re-evaluation confirms that model rankings remain unchanged (Kendall's τ = 1.0) and `RNAErnie+` retains #1 across all five metrics.
 
 ---
 
