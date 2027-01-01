@@ -19,7 +19,7 @@
         <a href="#provenance">Upstream Provenance</a>
         <a href="#results">Re-Evaluation</a>
         <a href="#per-class">Per-Class Analysis</a>
-        <a href="#fairness">Protocol Fairness</a>
+        <a href="#fairness">Shared Split &amp; Ranking</a>
         <a href="#reproduce">Reproducibility</a>
       </nav>
     </div>
@@ -30,7 +30,7 @@
       <div class="kicker">Post-Publication Transparency Note · Response to Audit Science #12602</div>
       <h1>Upstream Train–Test Overlap in the nRC Benchmark and Deduplicated Re-Evaluation of RNAErnie</h1>
       <p class="subtitle">
-        A transparent, reproducible audit addressing the 347 exact train–test duplicate records inherited from the widely used 2017 nRC benchmark (Table 1 of <em>Nature Machine Intelligence</em>, 2024), verifying model performance and rankings on the strictly non-overlapping test split (<em>N</em> = 2,253).
+        A transparent, reproducible audit addressing the 347 exact train–test duplicate records inherited from the widely used 2017 nRC benchmark (Table 1 of <em>Nature Machine Intelligence</em>, 2024), verifying model performance and rankings on the 2,253 test records without exact sequence matches in the supervised training set.
       </p>
       <div class="meta-row">
         <span><strong>Paper:</strong> <a href="https://www.nature.com/articles/s42256-024-00836-4" target="_blank" rel="noopener">Nature Machine Intelligence (2024), DOI: 10.1038/s42256-024-00836-4</a></span>
@@ -60,7 +60,7 @@
       <div class="kpi-card accent-teal">
         <div class="kpi-label">RNAErnie+ vs RNAErnie Gain</div>
         <div class="kpi-value">+0.58 pp</div>
-        <div class="kpi-sub">Preserved &amp; slightly widened (was +0.50 pp on Full)</div>
+        <div class="kpi-sub">Observed relative ordering preserved (+0.50 pp on Full)</div>
       </div>
       <div class="kpi-card accent-teal">
         <div class="kpi-label">Unseen scaRNA (Top Overlap)</div>
@@ -78,7 +78,7 @@
           <button class="btn" id="copy-statement-btn" type="button" style="padding: 0.28rem 0.65rem; font-size: 0.78rem;">Copy Text</button>
         </div>
         <p class="statement-text" id="formal-statement">
-          We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the relative performance advantage of RNAErnie+ over RNAErnie was preserved and slightly increased, from 0.50 to 0.58 percentage points in accuracy. These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
+          We independently verified the train–test overlap in the publicly available nRC benchmark and reassessed our models using the previously released checkpoints and code. After excluding the 347 overlapping test records, the accuracy of RNAErnie decreased from 96.38% to 95.83%, while RNAErnie+ decreased from 96.88% to 96.40%. Importantly, the observed relative performance ordering between RNAErnie+ and RNAErnie was preserved (0.50 percentage points on the full test split and 0.58 percentage points after deduplication). These results indicate that the overlap modestly inflated the reported absolute performance metrics but did not alter the relative comparison between these models. We are prepared to provide the updated evaluation results and reproducibility scripts for an appropriate correction to the published record.
         </p>
       </div>
 
@@ -94,14 +94,14 @@
           <div class="pillar-num">02 · TRANSPARENT RE-EVALUATION</div>
           <h3>Unmodified 2023 Checkpoints Re-Tested</h3>
           <p>
-            Using our publicly archived 2023 checkpoints and code, we reproduce the published accuracies to four decimal places (<code>0.9638</code> / <code>0.9688</code>) and report complete metrics on the strictly unseen 2,253-sequence split alongside re-evaluated pretrained RNA language model baselines (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>).
+            Using our publicly archived 2023 checkpoints and code, we reproduce the published accuracies to four decimal places (<code>0.9638</code> / <code>0.9688</code>) and report complete metrics on the 2,253 test records without exact sequence matches in the supervised training set, alongside re-trained pretrained RNA language model baselines (<code>RNABERT</code>, <code>RNA-MSM</code>, <code>RNA-FM</code>, evaluated at the final epoch).
           </p>
         </div>
         <div class="pillar">
-          <div class="pillar-num">03 · FAIRNESS &amp; RANKING STABILITY</div>
-          <h3>Identical Split, No Unfair Advantage</h3>
+          <div class="pillar-num">03 · SHARED SPLIT &amp; RANKING STABILITY</div>
+          <h3>Shared Benchmark Split and Ranking Stability</h3>
           <p>
-            All five models included in our re-evaluation used the same upstream nRC training and test split. After removing the 347 overlapping test records, the observed ranking of these five models remained unchanged across all five evaluation metrics.
+            All five models included in our re-evaluation used the same upstream nRC training and test split. After removing the 347 overlapping test records, the observed relative performance ordering of these five models was preserved across all five evaluation metrics.
           </p>
         </div>
       </div>
@@ -284,30 +284,30 @@
         </table>
       </div>
       <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: -0.5rem; margin-bottom: 1.5rem;">
-        <strong>Table Scope Note:</strong> We re-evaluated these five models because <code>RNAErnie</code> and <code>RNAErnie+</code> have publicly archived 2023 fine-tuned checkpoints, while <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> have open-source pretrained checkpoints and training pipelines in <code>CatIIIIIIII/RNAErnie_baselines</code> (re-trained because fine-tuned nRC classifiers were not archived in 2023). The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (<code>Ernie-base</code>, <code>RNAErnie&minus;&minus;</code>, <code>RNAErnie&minus;</code>) were likewise not archived in the 2023 release.
+        <strong>Table Scope &amp; Protocol Note:</strong> This retrospective audit uses two explicitly distinct evaluation protocols: (1) <code>RNAErnie</code> and <code>RNAErnie+</code> were evaluated directly from their publicly archived July 2023 fine-tuned checkpoints; (2) <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code>—whose fine-tuned nRC classifiers were not archived in 2023—were re-trained for 50 epochs from open-source pretrained checkpoints using <code>CatIIIIIIII/RNAErnie_baselines</code> and evaluated at the final epoch without test-set epoch selection. The remaining literature baselines were originally reported using results cited from prior publications. We did not have access to the corresponding fine-tuned checkpoints or sample-level predictions and therefore did not include them in this retrospective re-evaluation. The three internal ablation checkpoints (<code>Ernie-base</code>, <code>RNAErnie&minus;&minus;</code>, <code>RNAErnie&minus;</code>) were likewise not archived in the 2023 release.
       </p>
 
       <div class="chart-card">
         <div class="chart-title">Accuracy Before vs. After Removing All 347 Overlapping Test Records</div>
-        <div class="chart-caption">Comparison of Full nRC (N = 2,600) vs. Deduplicated nRC (N = 2,253) across evaluated pretrained RNA language models. Higher-performing models experience markedly smaller drops.</div>
+        <div class="chart-caption">Comparison of Full nRC (N = 2,600) vs. Deduplicated nRC (N = 2,253 test records without exact sequence matches in the supervised training set) across the five re-evaluated models.</div>
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background: #94a3b8;"></span>Full nRC (N = 2,600)</span>
-          <span class="legend-item"><span class="swatch" style="background: var(--navy);"></span>Deduplicated nRC (N = 2,253 — strictly unseen)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--navy);"></span>Deduplicated nRC (N = 2,253 — no exact training match)</span>
         </div>
         <div id="model-comparison-chart"></div>
       </div>
 
       <div class="callout">
-        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall to four decimal places (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Removing all 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp), preserving and slightly widening RNAErnie+'s relative gain over both RNAErnie (+0.50 pp &rarr; <strong>+0.58 pp</strong> in accuracy; +0.49 pp &rarr; <strong>+0.65 pp</strong> in Macro-F1) and RNA-FM (+0.35 pp &rarr; <strong>+0.40 pp</strong> in accuracy; +0.34 pp &rarr; <strong>+0.57 pp</strong> in Macro-F1). Across all five evaluated models, the exact published Table 1 rank order (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>) is <strong>100% invariant between Full (2,600) and Deduplicated (2,253) across all five metrics (Kendall's &tau; = 1.0)</strong>.<br /><br />
-        <em>Note on re-trained baselines:</em> Because <code>CatIIIIIIII/RNAErnie_baselines</code> archived training code and pretrained weights rather than 2023 fine-tuned classifiers, <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were trained for 50 epochs using the original repository pipeline and evaluated strictly at the final epoch without test-set epoch selection. All three closely match 2023 Table 1 (<code>RNA-FM</code> 0.9654 vs. 0.9656 published; <code>RNA-MSM</code> 0.8962 vs. 0.9027; <code>RNABERT</code> 0.7081 vs. 0.7142) and show accuracy drops of −0.53 pp, −1.47 pp, and −3.48 pp respectively after removing the 347 overlapping records.
+        <strong>Key Verification Takeaway:</strong> On the unmodified 2023 checkpoints, <strong>RNAErnie</strong> reproduces all five published Table 1 metrics to four decimal places (<code>0.9638 / 0.9638 / 0.9641 / 0.9639 / 0.9608</code>) and <strong>RNAErnie+</strong> reproduces published accuracy and recall to four decimal places (<code>0.9688 / 0.9688</code>; Precision <code>0.9692</code>, F1 <code>0.9688</code>, MCC <code>0.9663</code>). Excluding the 347 exact duplicates yields <strong>95.83%</strong> for RNAErnie (−0.56 pp) and <strong>96.40%</strong> for RNAErnie+ (−0.48 pp). The observed relative performance ordering was preserved across all five re-evaluated models and all five evaluation metrics (<code>RNAErnie+ &gt; RNA-FM &gt; RNAErnie &gt; RNA-MSM &gt; RNABERT</code>; Kendall's &tau; = 1.0), with RNAErnie+ ahead of RNAErnie (+0.50 pp on Full; +0.58 pp on Dedup) and RNA-FM (+0.35 pp on Full; +0.40 pp on Dedup).<br /><br />
+        <em>Note on re-trained baselines (last-epoch protocol):</em> Unlike <code>RNAErnie</code> and <code>RNAErnie+</code> (which use the released 2023 checkpoints), <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> were re-trained for 50 epochs using the original <code>CatIIIIIIII/RNAErnie_baselines</code> pipeline and evaluated at the final epoch without test-set epoch selection. On the full split, all three closely align with 2023 Table 1 (<code>RNA-FM</code> 0.9654 vs. 0.9656 published; <code>RNA-MSM</code> 0.8962 vs. 0.9027; <code>RNABERT</code> 0.7081 vs. 0.7142) and show accuracy drops of −0.53 pp, −1.47 pp, and −3.48 pp respectively on the 2,253 non-overlapping test records.
       </div>
     </section>
 
     <!-- Section 3: Per-Class Analysis -->
     <section id="per-class">
-      <h2>3. Per-Class Breakdown on Unseen Records (All 13 Classes)</h2>
+      <h2>3. Per-Class Breakdown on Non-Overlapping Records (All 13 Classes)</h2>
       <p>
-        Audit Science specifically highlighted <code>scaRNA</code> (97/200 overlapping), <code>IRES</code> (76/200), and <code>leader</code> (55/200). On the strictly unseen records within these highest-overlap classes, <strong>RNAErnie+ achieves 100.00% (103/103) on unseen scaRNA</strong>, <strong>95.16% (118/124) on unseen IRES</strong>, and <strong>97.93% (142/145) on unseen leader</strong>:
+        Audit Science specifically highlighted <code>scaRNA</code> (97/200 overlapping), <code>IRES</code> (76/200), and <code>leader</code> (55/200). On the test records without exact sequence matches in the supervised training set within these highest-overlap classes, <strong>RNAErnie+ achieves 100.00% (103/103) on scaRNA</strong>, <strong>95.16% (118/124) on IRES</strong>, and <strong>97.93% (142/145) on leader</strong>:
       </p>
       <div class="table-wrap">
         <table>
@@ -327,14 +327,14 @@
       </div>
     </section>
 
-    <!-- Section 4: Protocol Fairness -->
+    <!-- Section 4: Shared Benchmark Split and Ranking Stability -->
     <section id="fairness">
-      <h2>4. Protocol Fairness</h2>
+      <h2>4. Shared Benchmark Split and Ranking Stability</h2>
       <p>
-        All five models included in our re-evaluation (<code>RNAErnie+</code>, <code>RNA-FM</code>, <code>RNAErnie</code>, <code>RNA-MSM</code>, and <code>RNABERT</code>) used the same upstream nRC training (6,320) and test (2,600) split, so no model received privileged access to test data. The remaining literature baselines in Table 1 were originally reported using results cited from prior publications without available fine-tuned checkpoints or sample-level predictions.
+        All five models included in our re-evaluation (<code>RNAErnie+</code> and <code>RNAErnie</code> from their released 2023 checkpoints; <code>RNA-FM</code>, <code>RNA-MSM</code>, and <code>RNABERT</code> re-trained and evaluated at the final epoch) used the same upstream nRC training (6,320) and test (2,600) split. The remaining literature baselines in Table 1 were originally reported using results cited from prior publications without available fine-tuned checkpoints or sample-level predictions.
       </p>
       <p>
-        After removing the 347 overlapping test records, the observed ranking of all five re-evaluated models remained unchanged across all five evaluation metrics (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> retaining #1 across Accuracy (<code>0.9640</code>), Recall (<code>0.9660</code>), Precision (<code>0.9641</code>), Macro-F1 (<code>0.9647</code>), and MCC (<code>0.9610</code>).
+        After removing the 347 overlapping test records, the observed relative performance ordering of these five models was preserved across all five evaluation metrics (Kendall's &tau; = 1.0), with <strong>RNAErnie+</strong> retaining #1 across Accuracy (<code>0.9640</code>), Recall (<code>0.9660</code>), Precision (<code>0.9641</code>), Macro-F1 (<code>0.9647</code>), and MCC (<code>0.9610</code>).
       </p>
     </section>
 
